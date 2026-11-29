@@ -299,11 +299,31 @@ def _apply_text_guards(text: str, finding: ClaimFinding) -> ClaimFinding:
     # Прогноз нельзя назвать ложью. Исключение одно: база фактов уже знает
     # действующее значение, и прогноз ему прямо противоречит числом
     # («повысят до 70» против «сейчас 65»). Это не прогноз, а выдумка.
+    # Расхождение именно по числу: база называет 65, а в тексте 70 —
+    # это не прогноз, а выдумка. Если чисел в базе нет вовсе («новых волн
+    # мобилизации не объявлялось»), то утверждение «объявят со следующей
+    # недели» — прогноз, и ложью его называть нельзя.
+    claim_numbers = _content_numbers(text)
+    quote_numbers = _content_numbers(finding.quote or "")
     contradicted_by_number = (
         finding.status == "contradicted"
         and bool(finding.quote)
-        and bool(_content_numbers(text))
+        and bool(claim_numbers)
+        and bool(quote_numbers)
+        and not (claim_numbers & quote_numbers)
     )
+    # Относительное время: «вчера открыли мост» и «мост открыли» — разные
+    # утверждения. База без даты подтвердить первое не может, поэтому
+    # статус понижается: подтверждение не про этот день.
+    if finding.status == "supported" and _has_relative_time(text):
+        finding.status = "insufficient"
+        finding.explanation = (
+            "В утверждении указано относительное время («вчера», «сегодня»). "
+            "Источник без даты подтвердить именно этот день не может."
+        )
+        finding.quote = ""
+        return finding
+
     if _is_future(text) and finding.status == "contradicted" and not contradicted_by_number:
         finding.status = "insufficient"
         finding.explanation = "Это прогноз о будущем: проверить его сейчас нельзя."
@@ -526,6 +546,46 @@ def llm_enabled() -> bool:
     return bool(os.environ.get("LLM_API_KEY") and os.environ.get("LLM_BASE_URL"))
 
 
+#: Слова, по которым видно, что факт устойчивый, а не событие одного дня.
+_STABLE_MARKERS = re.compile(
+    r"(ставк|мрот|прожиточн|пенси|налог|закон|указ|тариф|штраф|"
+    r"пошлин|лимит|квот|возраст|балл|размер|индексац)",
+    re.IGNORECASE,
+)
+
+#: Признаки события одного дня.
+_EVENT_MARKERS = re.compile(
+    r"(вчера|сегодня|открыл|запустил|состоял|прошёл|прошел|произошёл|"
+    r"произошел|выиграл|завоевал|погиб|погибли|арестован|задержан)",
+    re.IGNORECASE,
+)
+
+
+#: Относительные указания времени. Факт из базы без даты не подтверждает
+#: утверждение с таким словом: «вчера» — это конкретный день.
+_RELATIVE_TIME = re.compile(
+    r"(вчера|сегодня|завтра|позавчера|на этой неделе|на прошлой неделе|"
+    r"в этом месяце|в прошлом месяце)",
+    re.IGNORECASE,
+)
+
+
+def _has_relative_time(text: str) -> bool:
+    return bool(_RELATIVE_TIME.search(text or ""))
+
+
+def _is_stable_fact(text: str) -> bool:
+    """Устойчивый факт или событие одного дня.
+
+    Банк знаний переиспользует записи по совпадению слов. Для события
+    «вчера открыли мост» это опасно: завтра та же фраза ложна, а банк
+    продолжит отвечать «правда».
+    """
+    if _EVENT_MARKERS.search(text or ""):
+        return False
+    return bool(_STABLE_MARKERS.search(text or ""))
+
+
 def _is_suspicious_for_bank(text: str) -> bool:
     """Похоже ли утверждение на вирусную выдумку.
 
@@ -552,6 +612,17 @@ def _remember(bank: Any, finding: "ClaimFinding", tag_match: Any) -> None:
     """
     # Не запоминаем вирусные фейки: подтверждённая ошибка закрепится.
     if _is_suspicious_for_bank(finding.text):
+        return
+    # И не запоминаем прогнозы: «объявят со следующей недели» — не факт,
+    # вердикт по нему временный. Записав его в банк, мы закрепляем
+    # «фейк» или «правда» навсегда и перестаём проверять заново.
+    if _is_future(finding.text) or _is_vague(finding.text):
+        return
+    # Не запоминаем «событийные» подтверждения: «вчера открыли мост»
+    # подтверждено одной новостью, и завтра та же фраза уже неверна.
+    # Банк — для устойчивых фактов (ставка, МРОТ, законы), а не для
+    # происшествий одного дня.
+    if finding.status == "supported" and not _is_stable_fact(finding.text):
         return
     try:
         saved = bank.learn(
@@ -674,16 +745,17 @@ def _level_for(
         # правдой — событие ещё не наступило или не сформулировано.
         # Здесь модель работает только в сторону «фейк».
         if model_prob is not None and russian:
-            if model_prob >= 0.55:
+            # Прогноз и расплывчатое утверждение нельзя объявить ложью:
+            # событие ещё не наступило. Для них модель молчит.
+            if model_prob >= 0.55 and not is_future and not is_vague:
                 score = max(10, min(45, int(round(100 * (1 - model_prob)))))
                 return "likely_fake", "фейк", score, round(1 - model_prob, 3)
-            # «Правда» от модели — самое рискованное утверждение: стиль
-            # похож на новость, но это ничего не доказывает. Даём её только
-            # когда понятна тема (иначе сатира проходит как правда) и текст
-            # на русском (модель обучена на русском).
-            topic_known = getattr(tag, "key", "unknown") not in ("", "unknown")
-            if (model_prob <= 0.30 and not is_future and not is_vague
-                    and not had_url and topic_known):
+            # «Правда» от модели — самое рискованное утверждение. Стиль
+            # обычной новости НЕ доказывает, что событие было: «вчера
+            # открыли мост» звучит как новость, но моста могло и не быть.
+            # Поэтому модель даёт только «Туман» в сторону правды, а
+            # «правда» ставится лишь по источнику (см. выше: supported).
+            if False:
                 # Стиль обычной новости — не доказательство факта, поэтому
                 # не «подтверждено», а «скорее правда» с честной границей.
                 score = max(55, min(79, int(round(100 * (1 - model_prob)))))
@@ -756,6 +828,11 @@ async def run_check(
     #     утверждения даёт готовый ответ без сети — быстро и стабильно.
     bank = bank_module.shared()
     bank_entry = bank.lookup(text)
+    if bank_entry is not None:
+        # Банк мог сохранить запись до того, как появились защиты.
+        # Проверяем и её: прогноз из банка не должен читаться как факт.
+        if _is_future(text) or _is_vague(text):
+            bank_entry = None
     if bank_entry is not None:
         finding = ClaimFinding(
             text=text[:300],
@@ -1100,7 +1177,11 @@ async def run_check(
     # утверждения и есть текст, поэтому поведение не меняется.
     claims_text = " ".join(c.text for c in findings) if findings else text
     is_future = _is_future(claims_text)
-    strict_allowed = not is_future and not _is_vague(claims_text)
+    strict_allowed = (not is_future and not _is_vague(claims_text)
+                      # «Вчера открыли мост»: тема известна, но день другой.
+                      # Это не выдумка — просто проверить конкретный день
+                      # нечем. Строгий режим здесь дал бы ложный «фейк».
+                      and not _has_relative_time(text))
 
     # И к присланной ссылке. Материал не улика против себя: свежая новость
     # может ещё не быть перепечатана, а отсутствие подтверждений — это
