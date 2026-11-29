@@ -88,7 +88,7 @@ export function AutopilotScreen() {
   const items = recent?.items ?? [];
 
   return (
-    <div className="view">
+    <div className="view wrap">
       <section className="hero">
         <span className="eyebrow">Фоновый контур</span>
         <h1 className="hero__title">

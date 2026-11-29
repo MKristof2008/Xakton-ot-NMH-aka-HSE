@@ -28,7 +28,7 @@ export function TopScreen() {
   }, []);
 
   return (
-    <div className="view">
+    <div className="view wrap">
       <section className="hero">
         <span className="eyebrow">Что проверяют сейчас</span>
         <h1 className="hero__title">

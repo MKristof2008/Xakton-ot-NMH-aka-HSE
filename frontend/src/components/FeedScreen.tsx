@@ -39,7 +39,7 @@ export function FeedScreen() {
   });
 
   return (
-    <div className="view">
+    <div className="view wrap">
       <section className="hero">
         <span className="eyebrow">Проверенные новости</span>
         <h1 className="hero__title">

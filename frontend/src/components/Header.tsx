@@ -31,6 +31,8 @@ function planLabel(plan?: string): string {
 
 export function Header({ tab, me, onNavigate, onLogout, onNeedAuth }: Props) {
   const paid = me?.plan === 'pro' || me?.plan === 'team';
+  // Два независимых меню: навигация (телефон) и аккаунт.
+  const [navOpen, setNavOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   async function handleLogout() {
@@ -40,7 +42,7 @@ export function Header({ tab, me, onNavigate, onLogout, onNeedAuth }: Props) {
 
   return (
     <header className="header">
-      <div className="header__inner">
+      <div className="header__inner wrap">
         <button className="brand" type="button" onClick={() => onNavigate('check')}>
           <span className="brand__mark" aria-hidden="true">
             <BrandMark />
@@ -48,14 +50,33 @@ export function Header({ tab, me, onNavigate, onLogout, onNeedAuth }: Props) {
           <span className="brand__name">Ревизор</span>
         </button>
 
-        <nav className="nav" aria-label="Разделы">
+        <button
+          type="button"
+          className="header__burger"
+          aria-expanded={navOpen}
+          aria-controls="main-nav"
+          aria-label={navOpen ? 'Закрыть меню' : 'Открыть меню'}
+          onClick={() => setNavOpen((v) => !v)}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+
+        <nav
+          className={`nav${navOpen ? ' is-open' : ''}`}
+          id="main-nav"
+          aria-label="Разделы"
+        >
           {TABS.map((item) => (
             <button
               key={item.id}
               type="button"
               className={`nav__link${tab === item.id ? ' is-active' : ''}`}
               aria-current={tab === item.id ? 'page' : undefined}
-              onClick={() => onNavigate(item.id)}
+              onClick={() => {
+                onNavigate(item.id);
+                setNavOpen(false);
+              }}
             >
               {item.label}
             </button>

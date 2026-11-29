@@ -73,7 +73,7 @@ export function AccessScreen({ me }: { me: Me | null }) {
   }
 
   return (
-    <div className="view">
+    <div className="view wrap">
       <section className="hero">
         <span className="eyebrow">Для редакций</span>
         <h1 className="hero__title">

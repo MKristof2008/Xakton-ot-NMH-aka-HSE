@@ -59,7 +59,7 @@
 
   --radius: 14px;
   --radius-sm: 10px;
-  --page: 1120px;
+  --page: 1240px;
   --shadow-soft: 0 1px 2px rgba(10, 10, 10, 0.04);
   --shadow-lift: 0 2px 4px rgba(10, 10, 10, 0.05), 0 14px 32px rgba(10, 10, 10, 0.07);
 
@@ -597,4 +597,154 @@ body::before {
   font-size: 14.5px;
   line-height: 1.5;
   color: var(--muted);
+}
+
+/* ------------------------------------------------------------ контейнер
+
+   Одна сетка на всю страницу: .wrap задаёт поля 64–120 px на десктопе
+   и 16–24 px на телефоне, все блоки стоят на одних и тех же линиях.
+   Шапка, основной контент и подвал используют один класс. */
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 64px);
+}
+
+.main.wrap,
+.header__inner.wrap,
+.footer__inner.wrap {
+  padding-inline: clamp(20px, 5vw, 64px);
+}
+
+.main {
+  padding-block: 40px 80px;
+}
+
+.footer__inner {
+  padding-block: 26px 34px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.footer__sig {
+  align-self: flex-start;
+}
+
+/* На 768 страница вылезала на 13 px: длинные слова и таблицы.
+   Даём перенос везде, где он не ломает смысл. */
+.main,
+.footer,
+.header {
+  min-width: 0;
+}
+
+.main :where(h1, h2, h3, p, li, a, span, code) {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ мобильное меню
+
+   До 860 px семь пунктов не помещаются в строку: показываем кнопку,
+   а список раскрывается панелью под шапкой во всю ширину. */
+
+.header__burger {
+  display: none;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.header__burger span {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-1);
+}
+
+.header__burger[aria-expanded='true'] span:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+
+.header__burger[aria-expanded='true'] span:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+@media (max-width: 860px) {
+  .header__burger {
+    display: flex;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px clamp(20px, 5vw, 64px) 14px;
+    margin: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .nav.is-open {
+    display: flex;
+  }
+
+  .nav__link {
+    text-align: left;
+    padding: 12px 4px;
+    font-size: 16px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav__link:last-child {
+    border-bottom: none;
+  }
+
+  .nav__link[aria-current='page'] {
+    box-shadow: none;
+    color: var(--accent);
+  }
+
+  .header {
+    position: sticky;
+  }
+
+  .header__inner {
+    position: relative;
+  }
+}
+
+@media (max-width: 460px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+}
+
+/* .view теперь сам контейнер: поля те же, что у шапки и подвала. */
+.main {
+  padding-inline: 0;
+  padding-block: 40px 80px;
+}
+
+.main > .view {
+  padding-inline: clamp(20px, 5vw, 64px);
 }

@@ -71,7 +71,7 @@ export function PlansScreen({ me, onMe, onNeedAuth }: Props) {
   }
 
   return (
-    <div className="view">
+    <div className="view wrap">
       <section className="hero">
         <span className="eyebrow">Тарифы</span>
         <h1 className="hero__title">

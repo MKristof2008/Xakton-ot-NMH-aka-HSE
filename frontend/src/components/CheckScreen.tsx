@@ -225,7 +225,7 @@ export function CheckScreen({ me, onMe, onNeedAuth }: Props) {
   const nearLimit = chars > maxTextLength * 0.9;
 
   return (
-    <div className="view">
+    <div className="view wrap">
       <section className="hero">
         <span className="eyebrow">Проверка новостей</span>
         <h1 className="hero__title">
