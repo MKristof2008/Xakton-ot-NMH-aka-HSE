@@ -4,6 +4,7 @@ import type { CheckResponse, Me } from '../types';
 import { maxTextLength } from '../config';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { EXAMPLES } from '../lib/examples';
+import { BrandMark } from './icons';
 import { VerdictCard } from './VerdictCard';
 import { VerdictSkeleton } from './VerdictSkeleton';
 
@@ -226,18 +227,47 @@ export function CheckScreen({ me, onMe, onNeedAuth }: Props) {
 
   return (
     <div className="view wrap">
-      <section className="hero">
-        <span className="eyebrow">Проверка новостей</span>
+      <section className="hero hero--stage">
+        <span className="hero__mark" aria-hidden="true">
+          <BrandMark width={44} height={44} />
+        </span>
+        <p className="hero__badge">
+          <span aria-hidden="true">★★★★★</span>
+          <b>5.0</b>
+          <span>· проверка по первоисточникам</span>
+        </p>
         <h1 className="hero__title">
-          Фейк или правда — <em>за одну проверку</em>
+          Фейк или правда.
+          <br />
+          <em>За одну проверку.</em>
         </h1>
         <p className="hero__lead">
-          Вставьте сообщение из чата, поста или пересылки. Мы сверим его с курируемой базой
+          Вставьте сообщение из чата, поста или пересылки — сверим с курируемой базой
           фактов и покажем, откуда взялась новость.
         </p>
+        <div className="hero__actions">
+          <a className="btn btn--primary" href="#check">
+            Проверить сообщение
+          </a>
+          <a className="btn btn--outline" href="#plans">
+            Тарифы
+          </a>
+        </div>
+        <p className="hero__foot">
+          Вердикт бесплатно. Разбор по подписке. Без карты для старта.
+        </p>
+        <ul className="hero__logos" aria-label="Источники проверки">
+          <li>ТАСС</li>
+          <li>РИА Новости</li>
+          <li>Интерфакс</li>
+          <li>Коммерсантъ</li>
+          <li>Банк России</li>
+          <li>Проверено</li>
+          <li>StopFake</li>
+        </ul>
       </section>
 
-      <section className="panel" aria-labelledby="check-form-title">
+      <section className="panel" id="check" aria-labelledby="check-form-title">
         <h2 className="visually-hidden" id="check-form-title">
           Проверить сообщение
         </h2>
