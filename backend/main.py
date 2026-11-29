@@ -740,6 +740,12 @@ async def autopilot_stats() -> dict[str, Any]:
     return autopilot_feed.summary()
 
 
+@app.get("/api/autopilot/latest")
+async def autopilot_latest(limit: int = 8) -> dict[str, Any]:
+    """Свежие материалы из собранного потока — для витрины на главной."""
+    return autopilot_feed.latest(limit=limit)
+
+
 @app.get("/api/autopilot/recent")
 async def autopilot_recent(limit: int = 30, label: str | None = None) -> dict[str, Any]:
     """Последние материалы, которым автопилот поставил метку.

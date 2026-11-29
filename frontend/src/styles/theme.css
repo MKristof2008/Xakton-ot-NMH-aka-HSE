@@ -829,7 +829,7 @@ body::before {
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   margin-block: -48px 40px;
-  padding: 56px clamp(20px, 5vw, 48px) 0;
+  padding: 56px clamp(20px, 5vw, 48px) 32px;
   background: #050505;
   color: #f2f4f2;
   border-radius: 0 0 28px 28px;
@@ -850,16 +850,16 @@ body::before {
 .hero--stage .hero__mark {
   display: grid;
   place-items: center;
-  width: 68px;
-  height: 68px;
-  border-radius: 18px;
+  width: 104px;
+  height: 104px;
+  border-radius: 24px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .hero--stage .hero__mark svg {
-  width: 40px;
-  height: 40px;
+  width: 66px;
+  height: 88px;
 }
 
 .hero--stage .hero__badge {
@@ -950,26 +950,7 @@ body::before {
 }
 
 /* полоса источников по низу сцены — как логотипы провайдеров */
-.hero--stage .hero__logos {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-  width: 100%;
-  margin: 26px 0 0;
-  padding: 20px clamp(20px, 5vw, 48px);
-  list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
 
-.hero--stage .hero__logos li {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: rgba(242, 244, 242, 0.45);
-  white-space: nowrap;
-}
 
 /* панель ввода идёт сразу после сцены, с воздухом */
 .hero--stage + .panel {
@@ -1093,5 +1074,269 @@ body::before {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* ==================================================== витрина живого потока
+
+   Настоящие новости, собранные автопилотом: сетка карточек под сценой.
+   Так видно, что продукт работает на живых лентах, а не на примерах. */
+
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-block: 8px 8px;
+}
+
+.live__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.live__title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.live__note {
+  font-size: 13px;
+  color: var(--faint);
+  letter-spacing: -0.01em;
+}
+
+.live__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.live__item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color var(--dur-1), box-shadow var(--dur-2),
+    transform var(--dur-2);
+}
+
+.live__item:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.live__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.live__source {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live__text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.live__link {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: none;
+}
+
+.live__link span {
+  transition: transform var(--dur-1);
+}
+
+.live__link:hover span {
+  transform: translate(2px, -2px);
+}
+
+/* «В очереди» — нейтральный бейдж */
+.tag--ghost {
+  background: transparent;
+  color: var(--faint);
+  border-color: var(--line);
+}
+
+/* ==================================================== анимации талисмана */
+
+.mascot {
+  display: block;
+  overflow: visible;
+}
+
+.mascot__body {
+  transform-origin: 48px 114px;
+}
+
+/* спокойное дыхание: лёгкое покачивание раз в 5 секунд */
+.mascot--idle .mascot__body {
+  animation: mascot-bob 5s ease-in-out infinite;
+}
+
+/* моргание: глаза сжимаются на мгновение раз в 6 секунд */
+.mascot--idle .mascot__eye {
+  transform-origin: center;
+  animation: mascot-blink 6s ease-in-out infinite;
+}
+
+/* «правда»: короткий подскок и улыбка уже в разметке */
+.mascot--happy .mascot__body {
+  animation: mascot-hop 900ms var(--ease-out) 1;
+}
+
+/* «фейк»: один короткий наклон вбок */
+.mascot--skeptical .mascot__body {
+  animation: mascot-tilt 900ms var(--ease-out) 1;
+}
+
+.mascot__shadow {
+  transform-origin: 48px 120px;
+  animation: mascot-shadow 5s ease-in-out infinite;
+}
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-3px) rotate(-1.2deg); }
+}
+
+@keyframes mascot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%           { transform: scaleY(0.12); }
+}
+
+@keyframes mascot-hop {
+  0%   { transform: translateY(0) scale(1); }
+  35%  { transform: translateY(-10px) scale(1.03, 0.97); }
+  65%  { transform: translateY(-4px) scale(0.99, 1.01); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes mascot-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(-6deg); }
+  65%      { transform: rotate(3deg); }
+}
+
+@keyframes mascot-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.16; }
+  50%      { transform: scaleX(0.9); opacity: 0.1; }
+}
+
+/* ==================================================== подчёркивание при наведении
+
+   Ссылки и пункты меню: линия едет слева направо, а не появляется сразу. */
+
+.nav__link,
+.live__link,
+.feed-item__link,
+.top-item__link {
+  position: relative;
+  text-decoration: none;
+}
+
+.nav__link::after,
+.live__link::after,
+.feed-item__link::after,
+.top-item__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.nav__link:hover::after,
+.live__link:hover::after,
+.feed-item__link:hover::after,
+.top-item__link:hover::after,
+.nav__link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+/* у кнопок подчёркивания нет ни в каком состоянии */
+.btn,
+.btn:hover,
+.btn:focus,
+.btn:active,
+.hero__actions a,
+.hero__actions a:hover {
+  text-decoration: none;
+}
+
+.hero__actions a::after {
+  display: none;
+}
+
+/* текстовые ссылки в подвале и подсказках — линия на наведении */
+.hint a,
+.footer a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-1), color var(--dur-1);
+}
+
+.hint a:hover,
+.footer a:hover {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot,
+  .mascot__body,
+  .mascot__eye,
+  .mascot__shadow {
+    animation: none !important;
+  }
+
+  .nav__link::after,
+  .live__link::after,
+  .feed-item__link::after,
+  .top-item__link::after {
+    transition: none;
   }
 }

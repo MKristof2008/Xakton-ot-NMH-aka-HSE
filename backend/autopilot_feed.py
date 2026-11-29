@@ -172,6 +172,41 @@ def summary() -> dict[str, Any]:
         conn.close()
 
 
+def latest(limit: int = 8) -> dict[str, Any]:
+    """Свежие материалы из потока — для витрины на главной.
+
+    Отдаём то, что автопилот уже собрал: настоящие заголовки с лент
+    и каналов. Метки может ещё не быть — тогда статус `pending`.
+    """
+    limit = max(1, min(MAX_LIMIT, int(limit)))
+    if not available():
+        return {"items": [], "total": 0}
+
+    conn = _connect()
+    assert conn is not None
+    try:
+        rows = conn.execute(
+            """SELECT id, source_id, source_name, role, url, title, text,
+                      label, label_confidence, label_source, fetched_at
+               FROM items
+               WHERE length(text) >= 80
+               ORDER BY fetched_at DESC LIMIT ?""",
+            (limit,),
+        ).fetchall()
+        items = []
+        for row in rows:
+            item = dict(row)
+            item["excerpt"] = (item.pop("text") or "")[:260]
+            item["title"] = item.get("title") or item["excerpt"][:120]
+            item["status"] = item.get("label") or "pending"
+            items.append(item)
+        return {"items": items, "total": len(items)}
+    except sqlite3.Error:
+        return {"items": [], "total": 0}
+    finally:
+        conn.close()
+
+
 def recent(limit: int = DEFAULT_LIMIT, label: str | None = None) -> dict[str, Any]:
     """Последние проверенные материалы автопилота с вердиктом и обоснованием."""
     limit = max(1, min(MAX_LIMIT, int(limit)))

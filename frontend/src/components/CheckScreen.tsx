@@ -4,7 +4,8 @@ import type { CheckResponse, Me } from '../types';
 import { maxTextLength } from '../config';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { EXAMPLES } from '../lib/examples';
-import { BrandMark } from './icons';
+import { Mascot } from './Mascot';
+import { LiveNews } from './LiveNews';
 import { VerdictCard } from './VerdictCard';
 import { VerdictSkeleton } from './VerdictSkeleton';
 
@@ -228,8 +229,8 @@ export function CheckScreen({ me, onMe, onNeedAuth }: Props) {
   return (
     <div className="view wrap">
       <section className="hero hero--stage">
-        <span className="hero__mark" aria-hidden="true">
-          <BrandMark width={44} height={44} />
+        <span className="hero__mark">
+          <Mascot mood="idle" size={104} />
         </span>
         <p className="hero__badge">
           <span className="hero__dot" aria-hidden="true" />
@@ -255,16 +256,9 @@ export function CheckScreen({ me, onMe, onNeedAuth }: Props) {
         <p className="hero__foot">
           Вердикт бесплатно. Разбор по подписке. Без карты для старта.
         </p>
-        <ul className="hero__logos" aria-label="Источники проверки">
-          <li>ТАСС</li>
-          <li>РИА Новости</li>
-          <li>Интерфакс</li>
-          <li>Коммерсантъ</li>
-          <li>Банк России</li>
-          <li>Проверено</li>
-          <li>StopFake</li>
-        </ul>
       </section>
+
+      <LiveNews />
 
       <section className="panel" id="check" aria-labelledby="check-form-title">
         <h2 className="visually-hidden" id="check-form-title">

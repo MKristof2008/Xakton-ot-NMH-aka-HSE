@@ -312,3 +312,21 @@ export interface AutopilotRecentResponse {
   items: AutopilotItem[];
   total: number;
 }
+
+/** Свежий материал из потока автопилота — витрина на главной. */
+export interface LiveNewsItem {
+  id: number;
+  source_id: string;
+  source_name: string;
+  role: string;
+  url: string;
+  title: string;
+  excerpt: string;
+  status: 'fake' | 'real' | 'uncertain' | 'pending';
+  label_confidence: number | null;
+}
+
+export interface LiveNewsResponse {
+  items: LiveNewsItem[];
+  total: number;
+}

@@ -3,6 +3,7 @@ import type {
   ApiKey,
   AutopilotRecentResponse,
   AutopilotStats,
+  LiveNewsResponse,
   ApiKeyUsage,
   CheckResponse,
   FeedResponse,
@@ -166,6 +167,10 @@ export async function runCheck(
 
 export async function getFeed(hours = 168): Promise<FeedResponse> {
   return request<FeedResponse>(`/feed?hours=${hours}`);
+}
+
+export async function getAutopilotLatest(limit = 8): Promise<LiveNewsResponse> {
+  return request<LiveNewsResponse>(`/autopilot/latest?limit=${limit}`);
 }
 
 export async function getAutopilotStats(): Promise<AutopilotStats> {
