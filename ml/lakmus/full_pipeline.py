@@ -589,6 +589,10 @@ def _level_for(
     kb_hit: bool = False,
     bank_hit: bool = False,
     rule_result: Any = None,
+    model_prob: Optional[float] = None,
+    is_future: bool = False,
+    is_vague: bool = False,
+    had_url: bool = False,
 ) -> tuple[str, str, int, float]:
     """Уровень, вердикт, балл и неуверенность из набора находок.
 
@@ -605,6 +609,13 @@ def _level_for(
     ``searched`` — были ли источники вообще. Только тогда отсутствие
     подтверждения можно считать признаком выдумки: если искать было негде,
     честный ответ — «непонятно».
+
+    ``model_prob`` — стилевая вероятность фейка от нашей модели. Когда
+    источников нет, это единственное основание, которое у нас есть.
+    Без него система всегда отвечала «Туман», хотя модель уже сказала
+    «правда» или «фейк» — пользователь видел противоречие между лентой
+    и проверкой. Теперь вердикт согласован с моделью, но с честной
+    пометкой, что это оценка стиля, а не проверка фактов.
     """
     if not findings:
         return "fog", "непонятно", 0, 1.0
@@ -652,6 +663,25 @@ def _level_for(
     if unknown:
         if searched and strict_allowed and _strict_not_found():
             return "likely_fake", "фейк", max(0, min(45, confidence)), 0.55
+
+        # Источников нет — решает наша модель. Иначе лента говорит
+        # «Модель: правда», а проверка того же текста — «Туман»:
+        # два ответа на один вопрос.
+        #
+        # Но модель судит стиль, а не время: прогноз («завтра будет снег»)
+        # и расплывчатое утверждение («говорят, скоро») нельзя объявлять
+        # правдой — событие ещё не наступило или не сформулировано.
+        # Здесь модель работает только в сторону «фейк».
+        if model_prob is not None:
+            if model_prob >= 0.65:
+                score = max(10, min(40, int(round(100 * (1 - model_prob)))))
+                return "likely_fake", "фейк", score, round(1 - model_prob, 3)
+            if model_prob <= 0.35 and not is_future and not is_vague                     and not had_url:
+                # Стиль обычной новости — не доказательство факта, поэтому
+                # не «подтверждено», а «скорее правда» с честной границей.
+                score = max(55, min(79, int(round(100 * (1 - model_prob)))))
+                return "likely_real", "правда", score, round(1 - model_prob, 3)
+
         return "fog", "непонятно", confidence, 0.7
     return "fog", "непонятно", confidence, 0.5
 
@@ -1074,6 +1104,9 @@ async def run_check(
         text=text,
     )
 
+    model_prob_early, model_version_early = _local_model_prob(text)
+    _model_prob_for_verdict = model_prob_early
+
     level, verdict, score, uncertainty = _level_for(
         findings,
         searched=bool(evidence_sources),
@@ -1083,12 +1116,16 @@ async def run_check(
         tag=tag_match.tag,
         tag_confident=tag_match.is_confident,
         rule_result=rule_result,
+        model_prob=_model_prob_for_verdict,
+        is_future=is_future,
+        is_vague=_is_vague(claims_text),
+        had_url=bool(url),
     )
     # Стилевая оценка нашей ML-модели. Она не решает вердикт: стиль — это
     # подсказка, а не доказательство. Но когда источников нет, именно она
     # отделяет «обычная новость без подтверждения» от «вирусной выдумки»,
     # и это единственное, что работает без ключа LLM.
-    model_prob, model_version = _local_model_prob(text)
+    model_prob, model_version = model_prob_early, model_version_early
     if model_prob is not None:
         if model_prob >= 0.65 and verdict == "непонятно":
             level, verdict = "doubtful", "фейк"
@@ -1177,6 +1214,10 @@ async def run_check(
         limitations.append(
             "Модель не ответила — вердикт по детерминированной проверке."
         )
+
+    # Вердикт мог дать не источник, а наша модель — тогда рубрика должна
+    # считать по модели, иначе в карточке «правда», а в разборе «непонятно».
+    verdict_from_model = verdict != "непонятно" and not evidence_sources         and model_prob_early is not None
 
     reasoning = judge(
         claims=findings,
