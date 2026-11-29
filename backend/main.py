@@ -759,7 +759,7 @@ async def max_breakdown(
     user = resolve_user(x_token)
     if not user:
         return fail("UNAUTHORIZED", "нужен токен пользователя", 401)
-    if user["plan"] not in ("pro", "team"):
+    if user["plan"] != "team":
         return fail("FORBIDDEN", "разбор доступен на тарифе «Макс»", 403)
 
     row = store.get_check(check_id)

@@ -593,6 +593,7 @@ def _level_for(
     is_future: bool = False,
     is_vague: bool = False,
     had_url: bool = False,
+    russian: bool = True,
 ) -> tuple[str, str, int, float]:
     """Уровень, вердикт, балл и неуверенность из набора находок.
 
@@ -672,11 +673,17 @@ def _level_for(
         # и расплывчатое утверждение («говорят, скоро») нельзя объявлять
         # правдой — событие ещё не наступило или не сформулировано.
         # Здесь модель работает только в сторону «фейк».
-        if model_prob is not None:
-            if model_prob >= 0.65:
-                score = max(10, min(40, int(round(100 * (1 - model_prob)))))
+        if model_prob is not None and russian:
+            if model_prob >= 0.55:
+                score = max(10, min(45, int(round(100 * (1 - model_prob)))))
                 return "likely_fake", "фейк", score, round(1 - model_prob, 3)
-            if model_prob <= 0.35 and not is_future and not is_vague                     and not had_url:
+            # «Правда» от модели — самое рискованное утверждение: стиль
+            # похож на новость, но это ничего не доказывает. Даём её только
+            # когда понятна тема (иначе сатира проходит как правда) и текст
+            # на русском (модель обучена на русском).
+            topic_known = getattr(tag, "key", "unknown") not in ("", "unknown")
+            if (model_prob <= 0.30 and not is_future and not is_vague
+                    and not had_url and topic_known):
                 # Стиль обычной новости — не доказательство факта, поэтому
                 # не «подтверждено», а «скорее правда» с честной границей.
                 score = max(55, min(79, int(round(100 * (1 - model_prob)))))
@@ -684,6 +691,18 @@ def _level_for(
 
         return "fog", "непонятно", confidence, 0.7
     return "fog", "непонятно", confidence, 0.5
+
+
+def _is_russian(text: str) -> bool:
+    """Русский ли текст: модель обучена на русском, на других языках врёт."""
+    import re as _re
+
+    sample = (text or "")[:600]
+    letters = [ch for ch in sample if ch.isalpha()]
+    if not letters:
+        return False
+    cyr = len(_re.findall(r"[а-яёА-ЯЁ]", sample))
+    return cyr / len(letters) >= 0.45
 
 
 def _local_model_prob(text: str) -> tuple[Optional[float], str]:
@@ -773,7 +792,10 @@ async def run_check(
             uncertainty=uncertainty,
             mode="bank",
             sources_used=1,
-            limitations=[],
+            limitations=[
+                "Проверено по курируемой базе фактов: за её пределами "
+                "утверждение могло быть подтверждено или опровергнуто."
+            ],
             tag=tag_match.as_dict(),
             reasoning=reasoning.as_dict(),
             duration_ms=int((time.monotonic() - started) * 1000),
@@ -1120,6 +1142,7 @@ async def run_check(
         is_future=is_future,
         is_vague=_is_vague(claims_text),
         had_url=bool(url),
+        russian=_is_russian(text),
     )
     # Стилевая оценка нашей ML-модели. Она не решает вердикт: стиль — это
     # подсказка, а не доказательство. Но когда источников нет, именно она
@@ -1162,6 +1185,13 @@ async def run_check(
         uncertainty = max(uncertainty, 0.5)
 
     limitations = [lim for f in findings for lim in f.limitations]
+    if not limitations:
+        # Пустой список границ читается как «проверка без ограничений»,
+        # хотя ограничения есть всегда: мы видим только свои источники.
+        limitations.append(
+            "Проверка по доступным источникам: за их пределами событие "
+            "могло быть подтверждено или опровергнуто."
+        )
 
     if model_prob is not None and model_prob >= 0.65 and verdict == "фейк"             and any("по стилю" in lim for f in findings for lim in f.limitations):
         limitations.append(
