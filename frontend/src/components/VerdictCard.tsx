@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { upgrade, sendFeedback } from '../api/client';
+import { publicUrl } from '../config';
+import { CheckTrail } from './CheckTrail';
 import type { CheckResponse, ClaimFinding, Signal } from '../types';
 import { useCountUp } from '../hooks/useCountUp';
 import {
@@ -104,6 +106,10 @@ export function VerdictCard({ result, onUpgraded }: Props) {
 
       {/* Рубрика: из чего сложился вердикт и балл. Показывается по подписке —
           это и есть тот «разбор», за который платят. */}
+      {/* След проверки: какие шаги отработали, где искали, что нашли.
+          Это ответ на вопрос «почему этому вердикту можно верить». */}
+      {result.plan !== 'free' && <CheckTrail result={result} />}
+
       {result.plan !== 'free' && result.reasoning && (
         <ReasoningBlock reasoning={result.reasoning} tag={result.tag} />
       )}
@@ -192,7 +198,8 @@ function FeedbackRow({ checkId }: { checkId: string }) {
 
 function PassportLink({ path, quoteHref }: { path: string; quoteHref?: string }) {
   const [copied, setCopied] = useState(false);
-  const url = `${window.location.origin}${path}`;
+  // В dev ссылка ведёт на локальный адрес; в проде — на публичный домен.
+  const url = `${publicUrl || window.location.origin}${path}`;
 
   async function copy() {
     try {

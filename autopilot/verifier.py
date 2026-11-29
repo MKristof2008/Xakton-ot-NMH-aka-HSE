@@ -499,11 +499,11 @@ class Verifier:
         counters = {"fake": 0, "real": 0, "uncertain": 0, "skipped": 0,
                     "archived": 0, "budget_stop": 0}
         for row in rows:
-            # бюджет или сама модель недоступны — не тратим попытку впустую:
-            # без вызовов модели решение не принять, материал вернётся позже
-            if self.cfg.llm_enabled and (
-                    self._client() is None
-                    or self.budget_left() < self.cfg.min_calls_per_item):
+            # Бюджет кончился — материал ждёт следующего часа.
+            # А вот недоступная модель (нет ключа) не должна останавливать
+            # проверку целиком: совпадение с опровержением фактчекеров
+            # находится без модели и даёт метку fake.
+            if self.cfg.llm_enabled and self._client() is not None and                     self.budget_left() < self.cfg.min_calls_per_item:
                 counters["budget_stop"] += 1
                 log.info("проверка остановлена: %s. Материалы остаются в очереди "
                          "и будут проверены позже", self.budget_reason())

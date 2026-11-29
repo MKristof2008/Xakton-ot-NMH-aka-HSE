@@ -220,18 +220,25 @@ export function AutopilotScreen() {
             {!recent && <AutopilotSkeleton />}
 
             {recent && items.length === 0 && (
-              <div className="empty">
-                <span className="empty__mark" aria-hidden="true">
+              <div className="ap-hint">
+                <span className="ap-hint__mark" aria-hidden="true">
                   §
                 </span>
-                <h3>Размеченных материалов пока нет</h3>
-                <p>
-                  Автопилот собрал {stats.items_total}{' '}
-                  {plural(stats.items_total, ['материал', 'материала', 'материалов'])},
-                  но метку пока не поставил: нужен внешний источник, который
-                  подтверждает или опровергает. Подключите ключ модели в{' '}
-                  <code>ml/.env</code>, чтобы включить проверку утверждений.
-                </p>
+                <div className="ap-hint__body">
+                  <h3>Метки пока не поставлены</h3>
+                  <p>
+                    Собрано {stats.items_total}{' '}
+                    {plural(stats.items_total, ['материал', 'материала', 'материалов'])}.
+                    Метка появляется только при внешнем основании: совпадение
+                    с опровержением фактчекеров, проверка утверждений по
+                    источникам или цитата арбитра.
+                  </p>
+                  <p className="ap-hint__how">
+                    Чтобы включить проверку утверждений, добавьте ключ модели
+                    в <code>ml/.env</code> и запустите{' '}
+                    <code>py -3 -m autopilot run --once</code>.
+                  </p>
+                </div>
               </div>
             )}
 
