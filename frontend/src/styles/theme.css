@@ -1,233 +1,207 @@
-/* ============================================================
-   Тема «Язык Apple».
+/* =====================================================   Ревизор — оформление 2.0
 
-   Принципы, на которых построено:
-   • Типографика системная: SF Pro / -apple-system. Иерархия — размером
-     и весом, не цветом. Заголовки крупные, с отрицательным трекингом.
-   • Воздух: широкие поля, узкая колонка контента, много пустого места.
-   • Цвет сдержанный: почти-белый фон, почти-чёрный текст, ОДИН акцент —
-     системный синий. Смысловые цвета приглушены.
-   • Формы: скругления 12–18 px, кнопки-пилюли, тонкие разделители
-     вместо рамок, мягкие тени.
-   • Материалы: полупрозрачная шапка с размытием.
+   Редакционная подача: светлая бумага, крупный гротеск, один зелёный
+   акцент как «печать доверия». Цвет работает смыслом, не декором:
+   зелёный — правда, красный — фейк, серый — непонятно.
 
-   Селекторы не менялись — только оформление.
+   Палитра и шрифты выведены дизайн-скиллом (mint-pink-accounts +
+   Schibsted Grotesk), radius soft. Переопределяет global.css целиком:
+   структура селекторов не меняется, поэтому компоненты не правятся.
    ============================================================ */
 
 :root {
-  /* поверхности: почти белый, как в интерфейсах Apple */
-  --paper: #fbfbfd;
-  --paper-2: #f5f5f7;
+  /* поверхности */
+  --paper: #f8f8f8;
+  --paper-2: #efefef;
   --surface: #ffffff;
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
-  --faint: #86868b;
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.16);
+  --ink: #0a0a0a;
+  --muted: #6a6a6a;
+  --faint: #8b8b8b;
+  --line: #e2e2e2;
+  --line-strong: #c9c9c9;
 
-  /* смысловые тона: системные, приглушённые */
-  --ok: #1d7f4e;
-  --ok-soft: rgba(29, 127, 78, 0.08);
-  --ok-line: rgba(29, 127, 78, 0.2);
-  --bad: #d70015;
-  --bad-soft: rgba(215, 0, 21, 0.07);
-  --bad-line: rgba(215, 0, 21, 0.18);
-  --fog: #6e6e73;
-  --fog-soft: rgba(110, 110, 115, 0.08);
-  --fog-line: rgba(110, 110, 115, 0.18);
+  /* смысловые тона: приглушённые, не кричащие */
+  --ok: #1f6b3a;
+  --ok-soft: #e6f1ea;
+  --ok-line: #b9d8c4;
+  --bad: #a32a1f;
+  --bad-soft: #f8e8e5;
+  --bad-line: #e4c2bc;
+  --fog: #5f5f5f;
+  --fog-soft: #eeeeee;
+  --fog-line: #d4d4d4;
 
-  /* единственный акцент — системный синий Apple */
-  --accent: #0071e3;
-  --accent-strong: #0077ed;
-  --accent-soft: rgba(0, 113, 227, 0.08);
-  --accent-line: rgba(0, 113, 227, 0.24);
-  --signal: #0071e3;
+  /* единственный акцент — зелёная печать */
+  --accent: #1f6b3a;
+  --accent-strong: #17532d;
+  --accent-soft: #e6f1ea;
+  --accent-line: #b9d8c4;
+  --signal: #1f6b3a;
 
   /* инверсная плоскость */
-  --inv-bg: #1d1d1f;
-  --inv-fg: #f5f5f7;
-  --inv-muted: #a1a1a6;
-  --inv-line: #333336;
+  --inv-bg: #0a0a0a;
+  --inv-fg: #f8f8f8;
+  --inv-muted: #939393;
+  --inv-line: #2b2b2b;
 
-  /* системный шрифт: Display для крупного, Text для мелкого */
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display',
-    'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif;
-  --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui,
-    'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'SF Mono', ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  /* типографика */
+  --font-display: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-text: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  --radius: 18px;
-  --radius-sm: 12px;
-  --page: 980px;
-  --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
-  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 48px rgba(0, 0, 0, 0.09);
+  /* движение */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 380ms;
+  --dur-4: 520ms;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --page: 1120px;
+  --shadow-soft: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --shadow-lift: 0 2px 4px rgba(10, 10, 10, 0.05), 0 14px 32px rgba(10, 10, 10, 0.07);
+
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #000000;
-    --paper-2: #1d1d1f;
-    --surface: #161617;
-    --ink: #f5f5f7;
-    --muted: #a1a1a6;
-    --faint: #86868b;
-    --line: rgba(255, 255, 255, 0.1);
-    --line-strong: rgba(255, 255, 255, 0.2);
+    --paper: #0c0c0c;
+    --paper-2: #161616;
+    --surface: #141414;
+    --ink: #f4f4f4;
+    --muted: #a0a0a0;
+    --faint: #7c7c7c;
+    --line: #262626;
+    --line-strong: #3a3a3a;
 
-    --ok: #30d158;
-    --ok-soft: rgba(48, 209, 88, 0.12);
-    --ok-line: rgba(48, 209, 88, 0.26);
-    --bad: #ff453a;
-    --bad-soft: rgba(255, 69, 58, 0.12);
-    --bad-line: rgba(255, 69, 58, 0.26);
-    --fog: #a1a1a6;
-    --fog-soft: rgba(161, 161, 166, 0.12);
-    --fog-line: rgba(161, 161, 166, 0.24);
+    --ok: #4fb377;
+    --ok-soft: #10251a;
+    --ok-line: #24543a;
+    --bad: #e88b7d;
+    --bad-soft: #2a1512;
+    --bad-line: #55302a;
+    --fog: #a0a0a0;
+    --fog-soft: #1c1c1c;
+    --fog-line: #333333;
 
-    --accent: #0a84ff;
-    --accent-strong: #409cff;
-    --accent-soft: rgba(10, 132, 255, 0.14);
-    --accent-line: rgba(10, 132, 255, 0.3);
-    --signal: #0a84ff;
+    --accent: #56bd80;
+    --accent-strong: #74d19a;
+    --accent-soft: #10251a;
+    --accent-line: #24543a;
+    --signal: #56bd80;
 
-    --inv-bg: #f5f5f7;
-    --inv-fg: #1d1d1f;
-    --inv-muted: #6e6e73;
-    --inv-line: #d2d2d7;
+    --inv-bg: #f4f4f4;
+    --inv-fg: #0c0c0c;
+    --inv-muted: #5c5c5c;
+    --inv-line: #d0d0d0;
 
-    --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.4);
-    --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.6), 0 18px 48px rgba(0, 0, 0, 0.5);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 14px 32px rgba(0, 0, 0, 0.4);
 
     color-scheme: dark;
   }
 }
 
-/* -------------------------------------------------- фон: чистая поверхность */
+/* ------------------------------------------------------------ основа */
 
 body {
   background-color: var(--paper);
   background-image: none;
   font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: -0.008em;
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.01em;
 }
 
 body::before {
   display: none;
 }
 
-.main {
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 72px 24px 112px;
-}
-
 /* ------------------------------------------------------------ шапка */
 
-/* полупрозрачная шапка с размытием — материал Apple */
 .header {
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
-  z-index: 50;
-}
-
-.header::after {
-  display: none;
+  z-index: 30;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--line);
 }
 
 .header__inner {
   max-width: var(--page);
-  height: 52px;
-  gap: 32px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.brand {
+.brand,
+.logo {
   font-family: var(--font-display);
-  font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  text-transform: none;
+  font-size: 18px;
+  letter-spacing: -0.03em;
   color: var(--ink);
-}
-
-/* Знак: акцентный круг, без тени и объёма */
-.brand__mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  box-shadow: none;
-  transition: background 0.2s ease;
-}
-
-.brand__mark svg {
-  width: 15px;
-  height: 15px;
-}
-
-.brand:hover .brand__mark {
-  transform: none;
-  background: var(--accent-strong);
 }
 
 .nav__link {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
+  font-size: 14.5px;
+  letter-spacing: -0.008em;
+  color: var(--muted);
   border-radius: 8px;
-  padding: 6px 9px;
-  opacity: 0.88;
-  transition: opacity 0.2s ease, background 0.2s ease;
-}
-
-.nav__link::after {
-  display: none;
+  padding: 7px 10px;
+  transition: color var(--dur-1), background var(--dur-1);
 }
 
 .nav__link:hover {
-  opacity: 1;
+  color: var(--ink);
   background: var(--paper-2);
 }
 
 .nav__link[aria-current='page'] {
-  color: var(--accent);
-  background: transparent;
+  color: var(--ink);
   font-weight: 500;
-  opacity: 1;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 /* ------------------------------------------------------------ первый экран */
 
 .eyebrow {
-  font-family: var(--font-text);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--faint);
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 500;
 }
 
-.passport .eyebrow {
-  color: var(--faint);
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 820px;
 }
 
-/* Крупный заголовок: вес 600, плотный трекинг, плотный интерлиньяж */
 .hero__title {
   font-family: var(--font-display);
-  font-size: clamp(44px, 6.4vw, 76px);
-  font-weight: 600;
-  line-height: 1.05;
+  font-size: clamp(38px, 5.2vw, 62px);
+  font-weight: 500;
+  line-height: 1.06;
   letter-spacing: -0.035em;
   color: var(--ink);
-  margin-bottom: 20px;
+  margin: 0;
+  text-wrap: balance;
 }
 
 .hero__title em {
@@ -240,11 +214,11 @@ body::before {
 }
 
 .hero__lead {
-  font-size: 21px;
-  line-height: 1.42;
-  letter-spacing: -0.012em;
+  font-size: 18.5px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   color: var(--muted);
-  max-width: 56ch;
+  max-width: 58ch;
   font-weight: 400;
 }
 
@@ -254,8 +228,8 @@ body::before {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
-  padding: 32px;
+  box-shadow: none;
+  padding: 28px;
   position: relative;
 }
 
@@ -265,671 +239,362 @@ body::before {
 }
 
 .field__label {
-  font-family: var(--font-text);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
 }
 
-.field__hint {
-  font-size: 12px;
-  color: var(--faint);
-  letter-spacing: -0.01em;
-}
-
-.input {
-  border: 1px solid var(--line-strong);
+.input,
+.textarea,
+.select {
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-2);
-  color: var(--ink);
-  padding: 14px 16px;
-  font-size: 17px;
   font-family: var(--font-text);
-  letter-spacing: -0.01em;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  font-size: 16px;
+  color: var(--ink);
+  transition: border-color var(--dur-1), background var(--dur-1);
 }
 
-.input::placeholder {
-  color: var(--faint);
-}
-
-.input:hover {
-  border-color: rgba(0, 0, 0, 0.24);
-}
-
-.input:focus {
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.counter {
-  font-family: var(--font-text);
-  font-size: 12px;
-  letter-spacing: -0.01em;
+.input::placeholder,
+.textarea::placeholder {
   color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.counter--near {
-  color: var(--bad);
-  font-weight: 500;
 }
 
 /* ------------------------------------------------------------ кнопки */
 
-/* кнопка-пилюля: как «Купить» в Apple Store */
 .btn {
-  border-radius: 980px;
+  border-radius: 10px;
   font-family: var(--font-text);
-  font-weight: 400;
-  font-size: 17px;
-  letter-spacing: -0.01em;
-  padding: 12px 24px;
-  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  font-weight: 500;
+  font-size: 15.5px;
+  letter-spacing: -0.008em;
+  padding: 11px 20px;
+  transition: background var(--dur-1), transform var(--dur-1), border-color var(--dur-1);
 }
 
 .btn--primary {
   background: var(--accent);
-  color: #fff;
-  border: none;
-  box-shadow: none;
+  color: #ffffff;
+  border: 1px solid var(--accent);
 }
 
 .btn--primary:hover:not(:disabled) {
   background: var(--accent-strong);
-  transform: none;
-  box-shadow: none;
+  border-color: var(--accent-strong);
+  transform: translateY(-1px);
 }
 
 .btn--primary:active:not(:disabled) {
-  background: var(--accent-strong);
-  transform: scale(0.985);
+  transform: translateY(0) scale(0.995);
 }
 
 .btn--ghost {
-  background: var(--paper-2);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid var(--line-strong);
   color: var(--ink);
 }
 
 .btn--ghost:hover:not(:disabled) {
-  background: var(--surface);
-  border-color: var(--line-strong);
-}
-
-/* ------------------------------------------------------------ примеры */
-
-.chips {
-  gap: 8px;
-}
-
-.chips__label {
-  font-family: var(--font-text);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.chip {
   background: var(--paper-2);
-  border: 1px solid transparent;
-  border-radius: 980px;
-  padding: 8px 16px;
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  transition: background 0.2s ease, color 0.2s ease;
+  border-color: var(--ink);
 }
 
-.chip:hover {
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--accent);
-}
+/* ------------------------------------------------------------ списки и карточки */
 
-/* ------------------------------------------------------------ вердикт */
-
-.verdict {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lift);
-  padding: 40px;
-}
-
-/* цветную полосу слева убираем: Apple не кричит цветом */
-.verdict::before,
-.verdict::after {
-  display: none;
-}
-
-.verdict__word {
-  font-family: var(--font-display);
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-}
-
-.verdict__sub {
-  font-size: 17px;
-  line-height: 1.47;
-  letter-spacing: -0.012em;
-  color: var(--muted);
-}
-
-.score__num {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.score__of {
-  font-family: var(--font-text);
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.meter + .score__label {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.meter {
-  background: var(--paper-2);
-  border-radius: 980px;
-  overflow: hidden;
-  height: 6px;
-}
-
-.meter__fill {
-  border-radius: 980px;
-  background: var(--accent);
-}
-
-.verdict__meta {
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-}
-
-.verdict__meta strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* ------------------------------------------------------------ пейволл */
-
-.paywall {
-  background: var(--paper-2);
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 24px;
-}
-
-.paywall h3 {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.breakdown__title {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.signal__name {
-  font-weight: 500;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-
-.signal__strength {
-  font-family: var(--font-text);
-  font-size: 13px;
-  letter-spacing: -0.01em;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.tag {
-  border-radius: 980px;
-  background: var(--paper-2);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  padding: 4px 11px;
-}
-
-/* ------------------------------------------------------------ топы */
-
-.top-item {
+.top-item,
+.feed-item {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 18px 20px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color var(--dur-1), transform var(--dur-1);
 }
 
-.top-item:hover {
+.top-item:hover,
+.feed-item:hover {
   border-color: var(--line-strong);
-  box-shadow: var(--shadow-soft);
-  transform: none;
+  box-shadow: none;
+  transform: translateY(-2px);
 }
 
-.top-item__rank {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.top-item__text {
-  font-size: 16px;
-  line-height: 1.45;
+.top-item__text,
+.feed-item__text {
+  font-size: 16.5px;
+  line-height: 1.5;
   letter-spacing: -0.012em;
   color: var(--ink);
 }
 
-.top-item__meta {
+.top-item__meta,
+.feed-item__foot,
+.feed-item__date {
   font-size: 13px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   color: var(--faint);
 }
 
-.top-item__anchor:hover .top-item__text {
+.top-item__rank {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.top-item__anchor:hover .top-item__text,
+.feed-item__link:hover {
   color: var(--accent);
 }
 
-/* ------------------------------------------------------------ скелетон */
+.feed-item__link,
+.top-item__link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+  transition: border-color var(--dur-1), color var(--dur-1);
+}
 
-.skeleton {
+.feed-item__link:hover {
+  border-color: var(--accent);
+}
+
+/* ------------------------------------------------------------ бейджи и фильтры */
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+}
+
+.tag--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok-line);
+}
+
+.tag--bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-color: var(--bad-line);
+}
+
+.tag--fog {
+  background: var(--fog-soft);
+  color: var(--fog);
+  border-color: var(--fog-line);
+}
+
+.feed-filter {
+  font-family: var(--font-text);
+  font-size: 14px;
+  color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: color var(--dur-1), border-color var(--dur-1), background var(--dur-1);
 }
 
-.skeleton__step {
-  color: var(--muted);
-  font-size: 15px;
-  letter-spacing: -0.01em;
-}
-
-.skeleton__step.is-active {
+.feed-filter:hover {
   color: var(--ink);
-  font-weight: 500;
+  border-color: var(--line-strong);
 }
 
-.skeleton__step.is-active .skeleton__dot {
+.feed-filter.is-active {
+  color: #ffffff;
   background: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.feed-filter.is-active strong {
+  color: #ffffff;
 }
 
 /* ------------------------------------------------------------ тарифы */
 
+.plan-card,
 .plan {
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: none;
-  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
-.plan--recommended {
+.plan-card--featured,
+.plan--featured {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.plan__price {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  color: var(--ink);
+/* ------------------------------------------------------------ пустые состояния */
+
+.empty__mark {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  opacity: 0.5;
 }
 
-/* --------------------------------------------------------------- подвал */
+.empty h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
 
-.site-footer {
+/* ------------------------------------------------------------ подвал */
+
+.footer {
   border-top: 1px solid var(--line);
-  font-family: var(--font-text);
-  font-size: 12px;
-  letter-spacing: -0.005em;
-  color: var(--faint);
   background: transparent;
 }
 
-/* --------------------------------------------------------------- мелочи */
-
-code,
-code.passport__url {
-  font-family: var(--font-mono);
-  background: var(--paper-2);
-  border-radius: 6px;
-  padding: 2px 6px;
-  font-size: 0.9em;
-  letter-spacing: 0;
+.footer__inner {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 28px 24px;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
-::selection {
-  background: var(--accent-soft);
-  color: var(--ink);
-}
+/* ------------------------------------------------------------ адаптив */
 
-@media (max-width: 680px) {
-  .main {
-    padding: 40px 20px 72px;
-  }
-
-  .panel {
-    padding: 22px 20px;
-    border-radius: var(--radius-sm);
-  }
-
-  .verdict {
-    padding: 28px 22px;
+@media (max-width: 640px) {
+  .header__inner {
+    height: 58px;
+    padding: 0 16px;
   }
 
   .hero__title {
-    font-size: clamp(34px, 9vw, 44px);
-    letter-spacing: -0.03em;
+    font-size: clamp(30px, 8vw, 40px);
   }
 
   .hero__lead {
-    font-size: 17px;
+    font-size: 16.5px;
   }
 
-  .brand {
-    font-size: 16px;
+  .panel {
+    padding: 20px;
   }
 
-  .header__inner {
-    height: 48px;
-    gap: 12px;
-  }
-
-  .nav__link {
-    font-size: 11px;
-    padding: 5px 7px;
+  .btn {
+    width: 100%;
   }
 }
-
-/* ============================================================
-   Слой движения.
-
-   Правила взяты из tasteskill 2.5 (references/motion.md):
-   • двигаются только transform, scale и opacity — ничего не прыгает в раскладке;
-   • одна кривая для интерфейса: cubic-bezier(.2,.8,.2,1);
-   • вход героя — один раз при загрузке, ~1.1 с;
-   • карточка поднимается на 2px, фото растёт до 1.03 внутри маски;
-   • кнопка шагает на 1px вверх и прижимается на 1px вниз при нажатии;
-   • индикатор вкладок едет transform'ом, а не перерисовкой;
-   • при prefers-reduced-motion остаются только смена цвета и фокус.
-   ============================================================ */
-
-:root {
-  --m-in: 150ms;
-  --m-out: 120ms;
-  --m-press: 90ms;
-  --m-slide: 240ms;
-  --m-panel: 200ms;
-  --m-image: 600ms;
-  --m-image-out: 400ms;
-  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --m-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
-  --m-lift: -2px;
-}
-
-/* ---------------------------------------------------------- кнопки */
-
-.btn {
-  position: relative;
-  transition:
-    background-color var(--m-out) var(--m-ease),
-    color var(--m-out) var(--m-ease),
-    border-color var(--m-out) var(--m-ease),
-    box-shadow var(--m-out) var(--m-ease),
-    transform var(--m-press) var(--m-ease);
-}
-
-.btn:hover {
-  transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press);
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-}
-
-/* стрелка в кнопке отъезжает на 3px */
-.btn__arrow,
-.btn svg {
-  transition: transform var(--m-out) var(--m-ease);
-}
-
-.btn:hover .btn__arrow,
-.btn:hover svg,
-.btn:focus-visible .btn__arrow,
-.btn:focus-visible svg {
-  transform: translateX(3px);
-  transition-duration: var(--m-in);
-}
-
-/* ---------------------------------------------------------- карточки и списки */
-
-/* карточка поднимается на 2px, тень глубже — как в motion.md */
-.top-item,
-.plan {
-  transition:
-    transform var(--m-out) var(--m-ease),
-    border-color var(--m-out) var(--m-ease),
-    box-shadow var(--m-out) var(--m-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .top-item:hover,
-  .plan:hover {
-    transform: translateY(var(--m-lift));
-    border-color: color-mix(in oklab, var(--ink) 16%, transparent);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 14px 32px -18px rgba(0, 0, 0, 0.35);
-    transition-duration: 180ms;
-  }
-}
-
-/* ---------------------------------------------------------- ссылки: линия рисуется */
-
-.nav__link {
-  transition:
-    color var(--m-out) var(--m-ease),
-    background-color var(--m-out) var(--m-ease),
-    opacity var(--m-out) var(--m-ease);
-}
-
-.nav__link:hover {
-  transition-duration: var(--m-in), var(--m-in), var(--m-in);
-}
-
-/* ---------------------------------------------------------- вкладки: индикатор едет */
-
-/* сам индикатор — отдельный элемент, его двигает transform, а не смена раскладки */
-.input-tabs {
-  position: relative;
-  isolation: isolate;
-}
-
-.input-tabs .input-tab {
-  position: relative;
-  z-index: 1;
-  transition:
-    color var(--m-slide) var(--m-ease),
-    background-color var(--m-out) var(--m-ease);
-}
-
-.input-tab-ind {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 0;
-  width: var(--w, 0px);
-  height: var(--h, 0px);
-  border-radius: 980px;
-  background: var(--surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  pointer-events: none;
-  transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--sx, 1), var(--sy, 1));
-  transform-origin: 0 0;
-  transition: transform var(--m-slide) var(--m-ease-io);
-}
-
-.input-tab-ind.is-jump {
-  transition: none;
-}
-
-/* ---------------------------------------------------------- поля ввода */
-
-.input,
-textarea.input {
-  transition:
-    border-color var(--m-out) var(--m-ease),
-    box-shadow var(--m-out) var(--m-ease),
-    background-color var(--m-out) var(--m-ease);
-}
-
-.input:focus {
-  transition-duration: 0s;
-}
-
-/* ---------------------------------------------------------- примеры-чипсы */
-
-.chip {
-  transition:
-    background-color var(--m-out) var(--m-ease),
-    color var(--m-out) var(--m-ease),
-    transform var(--m-press) var(--m-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chip:hover {
-    transform: translateY(-1px);
-    transition-duration: var(--m-in), var(--m-in), var(--m-press);
-  }
-}
-
-.chip:active {
-  transform: translateY(1px) scale(0.99);
-}
-
-/* ---------------------------------------------------------- вход героя: один раз при загрузке */
-
-/* строки заголовка выезжают из-под маски, затем лид и панель — 1.1 с */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.hero .eyebrow,
-.hero .hero__title,
-.hero .hero__lead {
-  animation: hero-rise 620ms var(--m-ease-enter) both;
-}
-
-.hero .eyebrow {
-  animation-delay: 40ms;
-}
-
-.hero .hero__title {
-  animation-delay: 110ms;
-}
-
-.hero .hero__lead {
-  animation-delay: 220ms;
-}
-
-.panel {
-  animation: hero-rise 700ms var(--m-ease-enter) 300ms both;
-}
-
-/* ---------------------------------------------------------- вердикт появляется спокойно */
-
-@keyframes verdict-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.995);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.verdict,
-.skeleton {
-  animation: verdict-in 420ms var(--m-ease-enter) both;
-}
-
-/* полоса шкалы растёт от нуля — только transform, без пересчёта раскладки */
-.meter__fill {
-  transform-origin: left center;
-  animation: meter-grow 700ms var(--m-ease-enter) 120ms both;
-}
-
-@keyframes meter-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* ---------------------------------------------------------- уважение к настройкам */
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .btn:hover:not(:disabled),
-  .top-item:hover,
-  .plan:hover,
-  .chip:hover {
-    transform: none;
+    animation-duration: 0.01ms !important;
   }
 }
 
-/* активная вкладка больше не рисует свою подложку — её рисует индикатор */
-.input-tab.is-active {
+/* ------------------------------------------------------------ рекомендованный тариф
+
+   В прежней теме карточка «Плюс» шла тёмной инверсией — при крупном
+   заголовке и белом фоне это выглядело тяжёлым пятном. Здесь она
+   выделяется зелёной рамкой и лентой, текст остаётся читаемым. */
+
+.plan--rec {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--ink);
+}
+
+.plan--rec:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-lift);
+}
+
+.plan--rec .plan__flag {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 2px 7px;
+  align-self: flex-start;
+}
+
+.plan--rec .plan__per,
+.plan--rec .plan__limit,
+.plan--rec .plan__features {
+  color: var(--muted);
+}
+
+.plan--rec .plan__price,
+.plan--rec .plan__name,
+.plan--rec .plan__head {
+  color: var(--ink);
+}
+
+.plan--rec .plan__features li::before {
+  color: var(--accent);
+}
+
+.plan--rec .btn--ghost {
   background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.plan--rec .btn--ghost:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.plan--rec .plan__current {
+  color: var(--muted);
+}
+
+.plan {
+  border-radius: var(--radius);
   box-shadow: none;
+}
+
+.plan:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.plan__flag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+}
+
+.plan__name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.plan__price {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan__features {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
 }
