@@ -1,105 +1,109 @@
-/* =====================================================   Ревизор — оформление 2.0
+/* =====================================================   Ревизор — оформление 3.0
 
-   Редакционная подача: светлая бумага, крупный гротеск, один зелёный
-   акцент как «печать доверия». Цвет работает смыслом, не декором:
-   зелёный — правда, красный — фейк, серый — непонятно.
+   Язык Apple / Samsung: продукт крупно, шрифт системный, воздух широкий,
+   поверхности мягкие, один синий акцент. Цвет несёт смысл (зелёный —
+   правда, красный — фейк), но интерфейс говорит системным синим, как
+   в iOS и на apple.com.
 
-   Палитра и шрифты выведены дизайн-скиллом (mint-pink-accounts +
-   Schibsted Grotesk), radius soft. Переопределяет global.css целиком:
-   структура селекторов не меняется, поэтому компоненты не правятся.
+   Слой переопределяет global.css: селекторы компонентов не меняются,
+   поэтому разметка остаётся прежней.
    ============================================================ */
 
 :root {
-  /* поверхности */
-  --paper: #f8f8f8;
-  --paper-2: #efefef;
+  /* поверхности: почти белый, как в интерфейсах Apple */
+  --paper: #ffffff;
+  --paper-2: #f5f5f7;
   --surface: #ffffff;
-  --ink: #0a0a0a;
-  --muted: #6a6a6a;
-  --faint: #8b8b8b;
-  --line: #e2e2e2;
-  --line-strong: #c9c9c9;
+  --surface-2: #f5f5f7;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --faint: #86868b;
+  --line: #e8e8ed;
+  --line-strong: #d2d2d7;
 
-  /* смысловые тона: приглушённые, не кричащие */
-  --ok: #1f6b3a;
-  --ok-soft: #e6f1ea;
-  --ok-line: #b9d8c4;
-  --bad: #a32a1f;
-  --bad-soft: #f8e8e5;
-  --bad-line: #e4c2bc;
-  --fog: #5f5f5f;
-  --fog-soft: #eeeeee;
-  --fog-line: #d4d4d4;
+  /* смысловые тона: системные, приглушённые */
+  --ok: #1d7f4e;
+  --ok-soft: #e8f3ec;
+  --ok-line: #b9dcc7;
+  --bad: #c9302c;
+  --bad-soft: #fbecea;
+  --bad-line: #f0c8c3;
+  --fog: #6e6e73;
+  --fog-soft: #f0f0f2;
+  --fog-line: #dcdce0;
 
-  /* единственный акцент — зелёная печать */
-  --accent: #1f6b3a;
-  --accent-strong: #17532d;
-  --accent-soft: #e6f1ea;
-  --accent-line: #b9d8c4;
-  --signal: #1f6b3a;
+  /* единственный акцент — системный синий */
+  --accent: #0071e3;
+  --accent-strong: #0077ed;
+  --accent-soft: #e8f1fd;
+  --accent-line: #b9d5f5;
+  --signal: #0071e3;
 
-  /* инверсная плоскость */
-  --inv-bg: #0a0a0a;
-  --inv-fg: #f8f8f8;
-  --inv-muted: #939393;
-  --inv-line: #2b2b2b;
+  /* инверсная плоскость: тёмный продуктовый блок */
+  --inv-bg: #1d1d1f;
+  --inv-fg: #f5f5f7;
+  --inv-muted: #a1a1a6;
+  --inv-line: #333336;
 
-  /* типографика */
-  --font-display: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-text: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  /* типографика: системный стек, как на apple.com */
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'Segoe UI Variable Display', 'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
 
   /* движение */
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-1: 140ms;
-  --dur-2: 240ms;
-  --dur-3: 380ms;
-  --dur-4: 520ms;
+  --dur-1: 160ms;
+  --dur-2: 280ms;
+  --dur-3: 440ms;
+  --dur-4: 600ms;
 
-  --radius: 14px;
-  --radius-sm: 10px;
-  --page: 1240px;
-  --shadow-soft: 0 1px 2px rgba(10, 10, 10, 0.04);
-  --shadow-lift: 0 2px 4px rgba(10, 10, 10, 0.05), 0 14px 32px rgba(10, 10, 10, 0.07);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --page: 1080px;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.06), 0 18px 44px rgba(0, 0, 0, 0.1);
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0c0c0c;
-    --paper-2: #161616;
-    --surface: #141414;
-    --ink: #f4f4f4;
-    --muted: #a0a0a0;
-    --faint: #7c7c7c;
-    --line: #262626;
-    --line-strong: #3a3a3a;
+    --paper: #000000;
+    --paper-2: #1d1d1f;
+    --surface: #161617;
+    --surface-2: #1d1d1f;
+    --ink: #f5f5f7;
+    --muted: #a1a1a6;
+    --faint: #86868b;
+    --line: #2a2a2d;
+    --line-strong: #3d3d41;
 
-    --ok: #4fb377;
-    --ok-soft: #10251a;
-    --ok-line: #24543a;
-    --bad: #e88b7d;
-    --bad-soft: #2a1512;
-    --bad-line: #55302a;
-    --fog: #a0a0a0;
-    --fog-soft: #1c1c1c;
-    --fog-line: #333333;
+    --ok: #30d158;
+    --ok-soft: #10261a;
+    --ok-line: #23553a;
+    --bad: #ff453a;
+    --bad-soft: #2c1512;
+    --bad-line: #5a2b26;
+    --fog: #a1a1a6;
+    --fog-soft: #1f1f22;
+    --fog-line: #35353a;
 
-    --accent: #56bd80;
-    --accent-strong: #74d19a;
-    --accent-soft: #10251a;
-    --accent-line: #24543a;
-    --signal: #56bd80;
+    --accent: #0a84ff;
+    --accent-strong: #409cff;
+    --accent-soft: #0f2033;
+    --accent-line: #1d3f66;
+    --signal: #0a84ff;
 
-    --inv-bg: #f4f4f4;
-    --inv-fg: #0c0c0c;
-    --inv-muted: #5c5c5c;
-    --inv-line: #d0d0d0;
+    --inv-bg: #f5f5f7;
+    --inv-fg: #1d1d1f;
+    --inv-muted: #6e6e73;
+    --inv-line: #d2d2d7;
 
-    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 14px 32px rgba(0, 0, 0, 0.4);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.4);
+    --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.6), 0 18px 44px rgba(0, 0, 0, 0.5);
 
     color-scheme: dark;
   }
@@ -111,9 +115,9 @@ body {
   background-color: var(--paper);
   background-image: none;
   font-family: var(--font-text);
-  font-size: 16px;
-  line-height: 1.55;
-  letter-spacing: -0.008em;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -123,81 +127,127 @@ body::before {
   display: none;
 }
 
-/* ------------------------------------------------------------ шапка */
+/* ------------------------------------------------------------ контейнер */
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+
+.main {
+  padding-inline: 0;
+  padding-block: 48px 96px;
+}
+
+.main > .view {
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+
+.main,
+.footer,
+.header {
+  min-width: 0;
+}
+
+.main :where(h1, h2, h3, p, li, a, span, code) {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ шапка
+
+   Как на apple.com: тонкая полоса, полупрозрачная, системный шрифт
+   мелким кеглем, активный пункт — синий. */
 
 .header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: saturate(140%) blur(12px);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--line);
 }
 
 .header__inner {
   max-width: var(--page);
   margin: 0 auto;
-  padding: 0 24px;
-  height: 64px;
+  padding-inline: clamp(20px, 5vw, 48px);
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 
 .brand,
 .logo {
-  font-family: var(--font-display);
+  font-family: var(--font-text);
   font-weight: 600;
-  font-size: 18px;
-  letter-spacing: -0.03em;
+  font-size: 17px;
+  letter-spacing: -0.02em;
   color: var(--ink);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
 }
 
 .nav__link {
-  font-size: 14.5px;
-  letter-spacing: -0.008em;
-  color: var(--muted);
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  opacity: 0.86;
   border-radius: 8px;
-  padding: 7px 10px;
-  transition: color var(--dur-1), background var(--dur-1);
+  padding: 6px 11px;
+  transition: opacity var(--dur-1), background var(--dur-1), color var(--dur-1);
 }
 
 .nav__link:hover {
-  color: var(--ink);
+  opacity: 1;
   background: var(--paper-2);
 }
 
 .nav__link[aria-current='page'] {
-  color: var(--ink);
+  opacity: 1;
   font-weight: 500;
+  color: var(--accent);
   background: transparent;
-  box-shadow: inset 0 -2px 0 var(--accent);
+  box-shadow: none;
 }
 
-/* ------------------------------------------------------------ первый экран */
+/* ------------------------------------------------------------ первый экран
+
+   Крупный заголовок как в продуктовом герое Apple: 40–72 px, вес 600,
+   плотный трекинг, вторая половина — акцентом. */
 
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-family: var(--font-text);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--accent);
   font-weight: 500;
 }
 
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 820px;
+  gap: 16px;
+  max-width: 900px;
+  padding-block: 8px 4px;
 }
 
 .hero__title {
   font-family: var(--font-display);
-  font-size: clamp(38px, 5.2vw, 62px);
-  font-weight: 500;
-  line-height: 1.06;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 600;
+  line-height: 1.05;
   letter-spacing: -0.035em;
   color: var(--ink);
   margin: 0;
@@ -214,22 +264,24 @@ body::before {
 }
 
 .hero__lead {
-  font-size: 18.5px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
+  font-size: clamp(19px, 2vw, 24px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
   color: var(--muted);
-  max-width: 58ch;
+  max-width: 44ch;
   font-weight: 400;
 }
 
-/* ------------------------------------------------------------ панель ввода */
+/* ------------------------------------------------------------ панель ввода
+
+   Белая карточка с мягкой тенью — приём Samsung: продукт на подложке. */
 
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: none;
-  padding: 28px;
+  box-shadow: var(--shadow-soft);
+  padding: 32px;
   position: relative;
 }
 
@@ -239,33 +291,39 @@ body::before {
 }
 
 .field__label {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-text);
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.field__hint {
   color: var(--faint);
+  font-weight: 400;
 }
 
 .input,
 .textarea,
 .select {
-  background: var(--paper);
-  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-family: var(--font-text);
-  font-size: 16px;
+  font-size: 17px;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  transition: border-color var(--dur-1), background var(--dur-1);
+  transition: border-color var(--dur-1), background var(--dur-1), box-shadow var(--dur-1);
 }
 
 .input:focus,
 .textarea:focus,
 .select:focus {
   outline: none;
-  border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .input::placeholder,
@@ -273,32 +331,51 @@ body::before {
   color: var(--faint);
 }
 
-/* ------------------------------------------------------------ кнопки */
+.input-tabs {
+  background: var(--paper-2);
+  border-radius: 10px;
+}
+
+.input-tab {
+  font-family: var(--font-text);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  border-radius: 8px;
+}
+
+.input-tab.is-active {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ------------------------------------------------------------ кнопки
+
+   Как в iOS: синяя пилюля, при наведении светлее, при нажатии сжимается. */
 
 .btn {
-  border-radius: 10px;
+  border-radius: 980px;
   font-family: var(--font-text);
-  font-weight: 500;
-  font-size: 15.5px;
-  letter-spacing: -0.008em;
-  padding: 11px 20px;
-  transition: background var(--dur-1), transform var(--dur-1), border-color var(--dur-1);
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: -0.022em;
+  padding: 12px 24px;
+  transition: background var(--dur-1), transform var(--dur-1), box-shadow var(--dur-1);
 }
 
 .btn--primary {
   background: var(--accent);
   color: #ffffff;
-  border: 1px solid var(--accent);
+  border: none;
 }
 
 .btn--primary:hover:not(:disabled) {
   background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  transform: translateY(-1px);
+  transform: none;
 }
 
 .btn--primary:active:not(:disabled) {
-  transform: translateY(0) scale(0.995);
+  background: var(--accent-strong);
+  transform: scale(0.985);
 }
 
 .btn--ghost {
@@ -318,23 +395,23 @@ body::before {
 .feed-item {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 18px 20px;
-  transition: border-color var(--dur-1), transform var(--dur-1);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  transition: border-color var(--dur-1), box-shadow var(--dur-2), transform var(--dur-2);
 }
 
 .top-item:hover,
 .feed-item:hover {
   border-color: var(--line-strong);
-  box-shadow: none;
+  box-shadow: var(--shadow-lift);
   transform: translateY(-2px);
 }
 
 .top-item__text,
 .feed-item__text {
-  font-size: 16.5px;
-  line-height: 1.5;
-  letter-spacing: -0.012em;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
   color: var(--ink);
 }
 
@@ -342,13 +419,13 @@ body::before {
 .feed-item__foot,
 .feed-item__date {
   font-size: 13px;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   color: var(--faint);
 }
 
 .top-item__rank {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-family: var(--font-text);
+  font-size: 15px;
   font-weight: 500;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
@@ -361,27 +438,31 @@ body::before {
 
 .feed-item__link,
 .top-item__link {
-  color: var(--ink);
+  color: var(--accent);
   text-decoration: none;
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 1px;
-  transition: border-color var(--dur-1), color var(--dur-1);
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .feed-item__link:hover {
-  border-color: var(--accent);
+  text-decoration: underline;
+}
+
+.history-item__note {
+  font-size: 13px;
+  color: var(--faint);
 }
 
 /* ------------------------------------------------------------ бейджи и фильтры */
 
 .tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-text);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border-radius: 6px;
-  padding: 3px 8px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  border-radius: 980px;
+  padding: 4px 10px;
   border: 1px solid transparent;
 }
 
@@ -406,18 +487,18 @@ body::before {
 .feed-filter {
   font-family: var(--font-text);
   font-size: 14px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 7px 14px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid transparent;
+  border-radius: 980px;
+  padding: 8px 16px;
   cursor: pointer;
-  transition: color var(--dur-1), border-color var(--dur-1), background var(--dur-1);
+  transition: color var(--dur-1), background var(--dur-1);
 }
 
 .feed-filter:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
+  background: var(--line);
 }
 
 .feed-filter.is-active {
@@ -430,94 +511,29 @@ body::before {
   color: #ffffff;
 }
 
-/* ------------------------------------------------------------ тарифы */
+/* ------------------------------------------------------------ тарифы
 
-.plan-card,
+   Три карточки на сером поле, рекомендованная — белая с синей рамкой,
+   как выделенный тариф у Samsung. */
+
 .plan {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border: 1px solid transparent;
   border-radius: var(--radius);
+  box-shadow: none;
+  transition: box-shadow var(--dur-2), transform var(--dur-2), background var(--dur-1);
 }
 
-.plan-card--featured,
-.plan--featured {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+.plan:hover {
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
 }
-
-/* ------------------------------------------------------------ пустые состояния */
-
-.empty__mark {
-  font-family: var(--font-mono);
-  color: var(--accent);
-  opacity: 0.5;
-}
-
-.empty h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-/* ------------------------------------------------------------ подвал */
-
-.footer {
-  border-top: 1px solid var(--line);
-  background: transparent;
-}
-
-.footer__inner {
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 28px 24px;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-/* ------------------------------------------------------------ адаптив */
-
-@media (max-width: 640px) {
-  .header__inner {
-    height: 58px;
-    padding: 0 16px;
-  }
-
-  .hero__title {
-    font-size: clamp(30px, 8vw, 40px);
-  }
-
-  .hero__lead {
-    font-size: 16.5px;
-  }
-
-  .panel {
-    padding: 20px;
-  }
-
-  .btn {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-/* ------------------------------------------------------------ рекомендованный тариф
-
-   В прежней теме карточка «Плюс» шла тёмной инверсией — при крупном
-   заголовке и белом фоне это выглядело тяжёлым пятном. Здесь она
-   выделяется зелёной рамкой и лентой, текст остаётся читаемым. */
 
 .plan--rec {
   background: var(--surface);
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-soft);
   color: var(--ink);
 }
 
@@ -529,8 +545,8 @@ body::before {
 .plan--rec .plan__flag {
   color: var(--accent);
   background: var(--accent-soft);
-  border-radius: 5px;
-  padding: 2px 7px;
+  border-radius: 980px;
+  padding: 3px 10px;
   align-self: flex-start;
 }
 
@@ -565,90 +581,119 @@ body::before {
   color: var(--muted);
 }
 
-.plan {
-  border-radius: var(--radius);
-  box-shadow: none;
-}
-
-.plan:hover {
-  box-shadow: var(--shadow-lift);
-}
-
 .plan__flag {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.09em;
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
 .plan__name {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .plan__price {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .plan__features {
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
+  letter-spacing: -0.015em;
   color: var(--muted);
 }
 
-/* ------------------------------------------------------------ контейнер
+/* ------------------------------------------------------------ автопилот */
 
-   Одна сетка на всю страницу: .wrap задаёт поля 64–120 px на десктопе
-   и 16–24 px на телефоне, все блоки стоят на одних и тех же линиях.
-   Шапка, основной контент и подвал используют один класс. */
-
-.wrap {
-  width: 100%;
-  max-width: var(--page);
-  margin-inline: auto;
-  padding-inline: clamp(20px, 5vw, 64px);
+.ap-tile,
+.ap-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
 }
 
-.main.wrap,
-.header__inner.wrap,
-.footer__inner.wrap {
-  padding-inline: clamp(20px, 5vw, 64px);
+.ap-tile__n {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
 
-.main {
-  padding-block: 40px 80px;
+.ap-tile__k,
+.ap-kv dt,
+.ap-note {
+  color: var(--muted);
+  letter-spacing: -0.015em;
+}
+
+.ap-kv dd {
+  color: var(--ink);
+}
+
+.ap-panel__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ap-reason {
+  border-left-color: var(--line-strong);
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ пустые состояния */
+
+.empty__mark {
+  font-family: var(--font-text);
+  color: var(--faint);
+  opacity: 1;
+}
+
+.empty h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------ подвал
+
+   Как на apple.com: тонкие линии, мелкий серый текст, одна колонка. */
+
+.footer {
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
 }
 
 .footer__inner {
-  padding-block: 26px 34px;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+  padding-block: 28px 36px;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+  color: var(--faint);
+  font-size: 12px;
+  letter-spacing: -0.01em;
 }
 
 .footer__sig {
   align-self: flex-start;
+  font-family: var(--font-text);
+  font-style: normal;
+  font-size: 12px;
+  color: var(--faint);
 }
 
-/* На 768 страница вылезала на 13 px: длинные слова и таблицы.
-   Даём перенос везде, где он не ломает смысл. */
-.main,
-.footer,
-.header {
-  min-width: 0;
-}
-
-.main :where(h1, h2, h3, p, li, a, span, code) {
-  overflow-wrap: anywhere;
-}
-
-/* ------------------------------------------------------------ мобильное меню
-
-   До 860 px семь пунктов не помещаются в строку: показываем кнопку,
-   а список раскрывается панелью под шапкой во всю ширину. */
+/* ------------------------------------------------------------ мобильное меню */
 
 .header__burger {
   display: none;
@@ -657,7 +702,7 @@ body::before {
   height: 40px;
   margin-left: auto;
   padding: 0;
-  border: 1px solid var(--line);
+  border: none;
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
@@ -672,7 +717,7 @@ body::before {
   width: 16px;
   height: 1.5px;
   background: var(--ink);
-  transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-1);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .header__burger[aria-expanded='true'] span:first-child {
@@ -696,7 +741,7 @@ body::before {
     top: 100%;
     flex-direction: column;
     gap: 0;
-    padding: 8px clamp(20px, 5vw, 64px) 14px;
+    padding: 8px clamp(20px, 5vw, 48px) 16px;
     margin: 0;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
@@ -710,7 +755,7 @@ body::before {
   .nav__link {
     text-align: left;
     padding: 12px 4px;
-    font-size: 16px;
+    font-size: 17px;
     border-radius: 0;
     border-bottom: 1px solid var(--line);
   }
@@ -719,17 +764,33 @@ body::before {
     border-bottom: none;
   }
 
-  .nav__link[aria-current='page'] {
-    box-shadow: none;
-    color: var(--accent);
-  }
-
-  .header {
-    position: sticky;
-  }
-
   .header__inner {
     position: relative;
+  }
+}
+
+/* ------------------------------------------------------------ адаптив */
+
+@media (max-width: 640px) {
+  .header__inner {
+    height: 48px;
+  }
+
+  .hero__title {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+
+  .hero__lead {
+    font-size: 17px;
+  }
+
+  .panel {
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .btn {
+    width: 100%;
   }
 }
 
@@ -739,12 +800,11 @@ body::before {
   }
 }
 
-/* .view теперь сам контейнер: поля те же, что у шапки и подвала. */
-.main {
-  padding-inline: 0;
-  padding-block: 40px 80px;
-}
-
-.main > .view {
-  padding-inline: clamp(20px, 5vw, 64px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

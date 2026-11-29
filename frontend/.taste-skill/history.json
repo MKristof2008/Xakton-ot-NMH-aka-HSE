@@ -1,0 +1,25 @@
+{
+ "palettes": [
+  "mint-pink-accounts"
+ ],
+ "types": [
+  "schibsted"
+ ],
+ "dealt": [
+  "outfit",
+  "familjen",
+  "schibsted"
+ ],
+ "moments": [
+  {
+   "id": "line-carries-colour",
+   "at": "2026-11-29T12:33:19.385Z",
+   "seed": "be12421d"
+  },
+  {
+   "id": "word-highlight",
+   "at": "2026-11-29T12:33:19.385Z",
+   "seed": "be12421d"
+  }
+ ]
+}
