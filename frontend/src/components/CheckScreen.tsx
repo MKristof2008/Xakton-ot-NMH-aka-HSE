@@ -232,9 +232,8 @@ export function CheckScreen({ me, onMe, onNeedAuth }: Props) {
           <BrandMark width={44} height={44} />
         </span>
         <p className="hero__badge">
-          <span aria-hidden="true">★★★★★</span>
-          <b>5.0</b>
-          <span>· проверка по первоисточникам</span>
+          <span className="hero__dot" aria-hidden="true" />
+          Проверка по первоисточникам
         </p>
         <h1 className="hero__title">
           Фейк или правда.
