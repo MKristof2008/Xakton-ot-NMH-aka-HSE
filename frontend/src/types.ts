@@ -330,3 +330,67 @@ export interface LiveNewsResponse {
   items: LiveNewsItem[];
   total: number;
 }
+
+/** Источник в разборе «Макса»: как он повлиял на вердикт. */
+export interface MaxSource {
+  domain: string;
+  url: string;
+  title: string;
+  kind: 'trusted' | 'satire' | 'other' | 'knowledge_base';
+  claims: number;
+  quotes: number;
+  role: string;
+  weight: number;
+}
+
+export interface MaxClaim {
+  text: string;
+  status: string;
+  explanation: string;
+  quote: string;
+  source: string;
+  url: string;
+  trusted: boolean;
+  action: string;
+}
+
+export interface ActivityPoint {
+  date: string;
+  checks: number;
+  fake: number;
+}
+
+export interface Activity {
+  days: number;
+  series: ActivityPoint[];
+  total: number;
+  average: number;
+  peak: number;
+  peak_date: string | null;
+}
+
+export interface MarketQuote {
+  symbol: string;
+  name: string;
+  price: number;
+  change_24h: number | null;
+  change_7d: number | null;
+  source: string;
+}
+
+export interface MarketSnapshot {
+  quotes: MarketQuote[];
+  fetched_at: string;
+  errors: string[];
+}
+
+export interface MaxReport {
+  check_id: string;
+  sources: MaxSource[];
+  claims: MaxClaim[];
+  activity: Activity;
+  verdicts: Record<string, number>;
+  market: MarketSnapshot | null;
+  market_hits: MarketQuote[];
+  generated_at: string;
+}

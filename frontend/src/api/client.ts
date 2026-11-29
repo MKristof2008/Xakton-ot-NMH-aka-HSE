@@ -4,6 +4,7 @@ import type {
   AutopilotRecentResponse,
   AutopilotStats,
   LiveNewsResponse,
+  MaxReport,
   ApiKeyUsage,
   CheckResponse,
   FeedResponse,
@@ -243,4 +244,8 @@ export async function confirmPayment(paymentId: string): Promise<void> {
     method: 'POST',
     body: JSON.stringify({ payment_id: paymentId }),
   });
+}
+
+export async function getMaxReport(checkId: string, days = 14): Promise<MaxReport> {
+  return request<MaxReport>(`/max/${encodeURIComponent(checkId)}?days=${days}`);
 }

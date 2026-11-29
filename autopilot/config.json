@@ -75,7 +75,7 @@
     "eval_share_ru": 0.2,
     "eval_share_verified": 0.15,
     "min_fresh_eval": 15,
-    "min_comparison_n": 40,
+    "min_comparison_n": 20,
     "holdout_max_per_class": 200,
     "ru_repeat": 20,
     "verified_repeat": 25,

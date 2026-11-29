@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { upgrade, sendFeedback } from '../api/client';
 import { publicUrl } from '../config';
 import { CheckTrail } from './CheckTrail';
+import { MaxReportBlock } from './MaxReportBlock';
 import type { CheckResponse, ClaimFinding, Signal } from '../types';
 import { useCountUp } from '../hooks/useCountUp';
 import {
@@ -113,6 +114,9 @@ export function VerdictCard({ result, onUpgraded }: Props) {
       {result.plan !== 'free' && result.reasoning && (
         <ReasoningBlock reasoning={result.reasoning} tag={result.tag} />
       )}
+
+      {/* Тариф «Макс»: вклад источников, графики активности, биржа. */}
+      {result.plan === 'team' && <MaxReportBlock checkId={result.id} />}
 
       {result.explanation && (
         <section className="explain">

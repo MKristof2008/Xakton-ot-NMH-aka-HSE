@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import re
 import sys
@@ -54,6 +55,7 @@ from lakmus.tariffs import for_plan  # noqa: E402
 
 import store  # noqa: E402
 import autopilot_feed  # noqa: E402
+import max_report  # noqa: E402
 from passport import passport_html  # noqa: E402
 from quote_page import build_page as build_quote_page  # noqa: E402
 from sources_page import load_topics, page_html as sources_page_html  # noqa: E402
@@ -726,6 +728,51 @@ async def feed(limit: int = 30, hours: int = 168) -> dict[str, Any]:
         "refuted": len(refuted),
         "unclear": len(items) - len(verified) - len(refuted),
     }
+
+
+# ---------- тариф «Макс»: глубокий разбор и биржа ----------
+
+@app.get("/api/market")
+async def market() -> Any:
+    """Живые котировки: ЦБ, металлы, крипта.
+
+    Нужны для утверждений про цены: вместо «источник пишет» показываем
+    фактическое значение с указанием источника и времени снимка.
+    """
+    snapshot = await max_report.market_snapshot()
+    if snapshot is None:
+        return fail("MARKET_UNAVAILABLE", "котировки сейчас недоступны", 503)
+    return snapshot
+
+
+@app.get("/api/max/{check_id}")
+async def max_breakdown(
+    check_id: str,
+    days: int = 14,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Полный разбор проверки для тарифа «Макс».
+
+    Даёт то, чего нет в «Плюсе»: вклад каждого источника, таблицу
+    утверждений, график активности и сверку с биржей.
+    """
+    user = resolve_user(x_token)
+    if not user:
+        return fail("UNAUTHORIZED", "нужен токен пользователя", 401)
+    if user["plan"] not in ("pro", "team"):
+        return fail("FORBIDDEN", "разбор доступен на тарифе «Макс»", 403)
+
+    row = store.get_check(check_id)
+    if row is None or row.get("user_id") != user["id"]:
+        return fail("NOT_FOUND", "проверка не найдена", 404)
+    try:
+        full = json.loads(row.get("full_json") or "{}")
+    except json.JSONDecodeError:
+        full = {}
+
+    report = await max_report.max_breakdown(full, user["id"], days=days)
+    report["check_id"] = check_id
+    return report
 
 
 # ---------- автопилот: что собрал и проверил фоновый контур ----------

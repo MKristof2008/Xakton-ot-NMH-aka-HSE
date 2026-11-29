@@ -388,9 +388,9 @@ def test_trainer_rejects_model_without_improvement(tmp_path, monkeypatch):
     trainer = Trainer(db, cfg, registry, models_dir=tmp_path / "models")
     trainer.backend = "baseline"
 
-    fake = [Example(f"фейковая сенсация номер {i} срочно перешли всем", 1, "ru")
+    fake = [Example(f"фейковая сенсация номер {i} срочно перешли всем", 1, "eval")
             for i in range(40)]
-    real = [Example(f"официальное сообщение агентства номер {i} о ставке", 0, "ru")
+    real = [Example(f"официальное сообщение агентства номер {i} о ставке", 0, "eval")
             for i in range(40)]
     monkeypatch.setattr(trainer, "base_examples", lambda: fake + real)
     monkeypatch.setattr(trainer, "verified_examples", lambda: [])
@@ -485,8 +485,9 @@ def test_holdout_enrichment_respects_cap_and_dedup(tmp_path):
                         holdout_max_per_class=2, seed=1)
     trainer = Trainer(db, cfg, registry, models_dir=tmp_path / "models")
 
-    base = ([Example(f"базовый фейк {i} срочно перешли", 1, "ru") for i in range(10)]
-            + [Example(f"базовая новость {i} агентство сообщает", 0, "ru") for i in range(10)])
+    # origin не corpus: в holdout идут только курируемые данные
+    base = ([Example(f"базовый фейк {i} срочно перешли", 1, "eval") for i in range(10)]
+            + [Example(f"базовая новость {i} агентство сообщает", 0, "kb") for i in range(10)])
     verified = [Example(f"свежая метка {i} уникальный текст", i % 2, "verified", item_id=i)
                 for i in range(10)]
     holdout = trainer.ensure_holdout(base, verified)
@@ -513,8 +514,8 @@ def test_holdout_does_not_leak_into_training(tmp_path, monkeypatch):
                       models_dir=tmp_path / "models")
     trainer.backend = "baseline"
 
-    fake = [Example(f"фейковая сенсация {i} срочно перешли всем", 1, "ru") for i in range(60)]
-    real = [Example(f"официальное сообщение агентства {i} о ставке", 0, "ru") for i in range(60)]
+    fake = [Example(f"фейковая сенсация {i} срочно перешли всем", 1, "eval") for i in range(60)]
+    real = [Example(f"официальное сообщение агентства {i} о ставке", 0, "eval") for i in range(60)]
     monkeypatch.setattr(trainer, "base_examples", lambda: fake + real)
     monkeypatch.setattr(trainer, "verified_examples", lambda: [])
     monkeypatch.setattr(trainer, "en_examples", lambda: [])

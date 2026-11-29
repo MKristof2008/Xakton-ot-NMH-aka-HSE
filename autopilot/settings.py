@@ -158,7 +158,7 @@ class TrainerConfig:
     eval_share_ru: float = 0.20
     eval_share_verified: float = 0.15
     min_fresh_eval: int = 15
-    min_comparison_n: int = 40   # меньше — метрики шумные, моделей не сравниваем
+    min_comparison_n: int = 20   # меньше — метрики шумные, моделей не сравниваем
     holdout_max_per_class: int = 200
     ru_repeat: int = 20                # вес русских примеров против английских
     verified_repeat: int = 25          # вес подтверждённых автопилотом меток

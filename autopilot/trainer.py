@@ -201,10 +201,31 @@ class Trainer:
         known = {_hash(ex.text) for ex in holdout}
 
         if not holdout:
-            for ex in _stratified(base, self.cfg.eval_share_ru, self.cfg.seed):
-                holdout.append(Example(ex.text, ex.label, "ru"))
-                known.add(_hash(ex.text))
-            log.info("holdout: %d базовых примеров", len(holdout))
+            # Holdout собираем ТОЛЬКО из курируемых данных: эталонный набор
+            # и база фактов. Собранный корпус для этого не годится: это
+            # перепечатки одних и тех же новостей, и модель, обученная
+            # на них, показывала F1 = 1.0 на такой же выборке. Это была
+            # утечка, а не качество.
+            curated = [ex for ex in base if ex.origin != "corpus"]
+            if len(curated) >= 20:
+                holdout = _stratified(curated, 0.35, self.cfg.seed)
+                # потолок на класс действует и на стартовую выборку, иначе
+                # `holdout_max_per_class` перестаёт что-либо ограничивать
+                per_class: Counter[int] = Counter()
+                trimmed: list[Example] = []
+                for ex in holdout:
+                    if per_class[ex.label] >= self.cfg.holdout_max_per_class:
+                        continue
+                    per_class[ex.label] += 1
+                    trimmed.append(ex)
+                holdout = trimmed
+                for ex in holdout:
+                    ex.origin = "curated"
+                known = {_hash(ex.text) for ex in holdout}
+                log.info("holdout: %d курируемых примеров", len(holdout))
+            else:
+                log.warning("курируемых примеров мало (%d) — holdout не создаём, "
+                            "пока не накопятся подтверждённые метки", len(curated))
 
         counts = Counter(ex.label for ex in holdout)
         added = 0

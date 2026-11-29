@@ -47,9 +47,9 @@ export function Mascot({ mood = 'idle', size = 96, ...rest }: Props) {
     >
       <defs>
         <linearGradient id="mascot-acid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7cc4ff" />
-          <stop offset=".55" stopColor="#2f8ff0" />
-          <stop offset="1" stopColor="#0a5bb8" />
+          <stop offset="0" stopColor="#ffd94a" />
+          <stop offset=".5" stopColor="#f5822a" />
+          <stop offset="1" stopColor="#c81e2b" />
         </linearGradient>
         <clipPath id="mascot-strip">
           <rect x="20" y="10" width="56" height="104" rx="16" />
@@ -126,9 +126,9 @@ export function Mascot({ mood = 'idle', size = 96, ...rest }: Props) {
                 strokeWidth="2.8" strokeLinecap="round" opacity=".75" />
         )}
 
-        {/* румянец в радости — синий, в тон акценту */}
+        {/* румянец в радости — тёплый, в тон полоске */}
         {mood === 'happy' && (
-          <g fill="#2f8ff0" opacity=".22">
+          <g fill="#e8563f" opacity=".26">
             <ellipse cx="31" cy="56" rx="4" ry="2.6" />
             <ellipse cx="65" cy="56" rx="4" ry="2.6" />
           </g>
