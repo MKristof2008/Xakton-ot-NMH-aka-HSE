@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { getAutopilotRecent, getAutopilotStats } from '../api/client';
 import type { AutopilotItem, AutopilotRecentResponse, AutopilotStats } from '../types';
 import { plural } from '../lib/plural';
+import { VerificationQueue } from './VerificationQueue';
 
 /**
  * Автопилот: фоновый контур, который сам собирает сообщения из сети,
@@ -49,7 +50,7 @@ function formatMoment(ts: number | null | undefined): string {
   });
 }
 
-export function AutopilotScreen() {
+export function AutopilotScreen({ canEdit = false }: { canEdit?: boolean }) {
   const [stats, setStats] = useState<AutopilotStats | null>(null);
   const [recent, setRecent] = useState<AutopilotRecentResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -199,6 +200,8 @@ export function AutopilotScreen() {
               )}
             </section>
           </div>
+
+          <VerificationQueue canEdit={canEdit} />
 
           <section className="ap-recent">
             <div className="feed-summary">

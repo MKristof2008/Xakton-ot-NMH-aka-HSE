@@ -787,10 +787,240 @@ async def autopilot_stats() -> dict[str, Any]:
     return autopilot_feed.summary()
 
 
+def _can_edit(x_token: Optional[str]) -> Any:
+    """Кто может размечать очередь: «Плюс» и «Макс»."""
+    user = resolve_user(x_token)
+    if not user:
+        return None
+    if user.get("plan") not in ("pro", "team"):
+        return None
+    return user
+
+
+@app.get("/api/autopilot/queue")
+async def autopilot_queue(
+    limit: int = 12,
+    offset: int = 0,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Очередь материалов без метки — для ручной разметки."""
+    if _can_edit(x_token) is None:
+        return fail("FORBIDDEN", "разметка доступна на тарифе «Плюс» и выше", 403)
+    return autopilot_feed.queue(limit=limit, offset=offset)
+
+
+@app.post("/api/autopilot/label")
+async def autopilot_label(
+    payload: dict,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Поставить метку вручную: fake, real или uncertain.
+
+    Ручная метка — самый ценный сигнал для обучения: она идёт в корпус
+    с полным весом и не перетирается автопилотом.
+    """
+    user = _can_edit(x_token)
+    if user is None:
+        return fail("FORBIDDEN", "разметка доступна на тарифе «Плюс» и выше", 403)
+    try:
+        item_id = int(payload.get("item_id"))
+    except (TypeError, ValueError):
+        return fail("BAD_INPUT", "нужен item_id", 422)
+    verdict = str(payload.get("verdict") or "").strip().lower()
+    if verdict not in ("fake", "real", "uncertain"):
+        return fail("BAD_INPUT", "verdict: fake, real или uncertain", 422)
+    note = str(payload.get("note") or "")[:500]
+    who = user.get("name") or user.get("email") or user["id"]
+    try:
+        return autopilot_feed.label(item_id, verdict, note=note, user=who)
+    except ValueError as exc:
+        return fail("BAD_INPUT", str(exc), 422)
+    except RuntimeError as exc:
+        return fail("UNAVAILABLE", str(exc), 503)
+
+
+@app.post("/api/autopilot/verify/{item_id}")
+async def autopilot_verify_item(
+    item_id: int,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Прогнать один материал через проверку сейчас, по кнопке."""
+    if _can_edit(x_token) is None:
+        return fail("FORBIDDEN", "проверка доступна на тарифе «Плюс» и выше", 403)
+
+    from autopilot.db import Database
+    from autopilot.model import ModelRegistry
+    from autopilot.settings import DB_PATH, load_config
+    from autopilot.verifier import Verifier
+
+    cfg = load_config()
+    db = Database(DB_PATH)
+    row = db.get_item(item_id)
+    if row is None:
+        return fail("NOT_FOUND", "материал не найден", 404)
+
+    registry = ModelRegistry(db)
+    registry.load()
+    verifier = Verifier(db, cfg.verifier, registry)
+    item = dict(row)
+    try:
+        result = await verifier.verify(item, item.get("fake_prob"))
+    except Exception as exc:
+        return fail("CHECK_FAILED", f"проверка не удалась: {exc}", 502)
+
+    db.save_verification(
+        item_id, label=result.label, confidence=result.confidence,
+        reason=result.reason, source=result.source,
+        fake_prob=item.get("fake_prob"), trust_score=result.trust_score,
+        uncertainty=result.uncertainty, level=result.level,
+        evidence={"sources": result.evidence, "decided_by": result.source},
+        llm_calls=result.llm_calls,
+    )
+    return {
+        "ok": True,
+        "item_id": item_id,
+        "label": result.label,
+        "confidence": result.confidence,
+        "source": result.source,
+        "reason": result.reason,
+    }
+
+
+@app.post("/api/autopilot/requeue/{item_id}")
+async def autopilot_requeue(
+    item_id: int,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Вернуть материал в очередь проверки."""
+    if _can_edit(x_token) is None:
+        return fail("FORBIDDEN", "доступно на тарифе «Плюс» и выше", 403)
+    try:
+        return autopilot_feed.requeue(item_id)
+    except RuntimeError as exc:
+        return fail("UNAVAILABLE", str(exc), 503)
+
+
 @app.get("/api/autopilot/latest")
 async def autopilot_latest(limit: int = 8) -> dict[str, Any]:
     """Свежие материалы из собранного потока — для витрины на главной."""
     return autopilot_feed.latest(limit=limit)
+
+
+def _require_editor(x_token: Optional[str]) -> Any:
+    """Кто может размечать: вошедший пользователь на «Плюсе» или «Максе»."""
+    user = resolve_user(x_token)
+    if not user:
+        return None, fail("UNAUTHORIZED", "нужен токен пользователя", 401)
+    if user["plan"] not in ("pro", "team"):
+        return None, fail("FORBIDDEN", "разметка доступна на тарифе «Плюс» и выше", 403)
+    return user, None
+
+
+@app.get("/api/autopilot/queue")
+async def autopilot_queue(
+    limit: int = 30,
+    offset: int = 0,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Очередь материалов без метки — что ещё не проверено."""
+    user, error = _require_editor(x_token)
+    if error:
+        return error
+    return autopilot_feed.queue(limit=limit, offset=offset)
+
+
+@app.post("/api/autopilot/label")
+async def autopilot_label(
+    payload: dict,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Поставить метку вручную: fake, real или uncertain.
+
+    Ручная метка — самый ценный сигнал для обучения: она идёт в корпус
+    с полным весом и не перетирается автопилотом.
+    """
+    user, error = _require_editor(x_token)
+    if error:
+        return error
+    try:
+        item_id = int(payload.get("item_id"))
+    except (TypeError, ValueError):
+        return fail("BAD_INPUT", "нужен item_id", 422)
+    verdict = str(payload.get("verdict") or "").strip().lower()
+    if verdict not in ("fake", "real", "uncertain"):
+        return fail("BAD_INPUT", "verdict: fake, real или uncertain", 422)
+    note = str(payload.get("note") or "")[:500]
+    who = user.get("name") or user.get("email") or user["id"]
+    try:
+        return autopilot_feed.label(item_id, verdict, note=note, user=who)
+    except ValueError as exc:
+        return fail("BAD_INPUT", str(exc), 422)
+    except RuntimeError as exc:
+        return fail("UNAVAILABLE", str(exc), 503)
+
+
+@app.post("/api/autopilot/verify/{item_id}")
+async def autopilot_verify_item(
+    item_id: int,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Прогнать один материал через проверку сейчас, по кнопке."""
+    user, error = _require_editor(x_token)
+    if error:
+        return error
+
+    from autopilot.db import Database
+    from autopilot.model import ModelRegistry
+    from autopilot.settings import DB_PATH, VerifierConfig, load_config
+    from autopilot.verifier import Verifier
+
+    cfg = load_config()
+    db = Database(DB_PATH)
+    row = db.get_item(item_id)
+    if row is None:
+        return fail("NOT_FOUND", "материал не найден", 404)
+
+    registry = ModelRegistry(db)
+    registry.load()
+    verifier = Verifier(db, cfg.verifier, registry)
+    item = dict(row)
+    prob = item.get("fake_prob")
+    try:
+        result = await verifier.verify(item, prob)
+    except Exception as exc:
+        return fail("CHECK_FAILED", f"проверка не удалась: {exc}", 502)
+
+    db.save_verification(
+        item_id, label=result.label, confidence=result.confidence,
+        reason=result.reason, source=result.source, fake_prob=prob,
+        trust_score=result.trust_score, uncertainty=result.uncertainty,
+        level=result.level,
+        evidence={"sources": result.evidence, "decided_by": result.source},
+        llm_calls=result.llm_calls,
+    )
+    return {
+        "ok": True,
+        "item_id": item_id,
+        "label": result.label,
+        "confidence": result.confidence,
+        "source": result.source,
+        "reason": result.reason,
+    }
+
+
+@app.post("/api/autopilot/requeue/{item_id}")
+async def autopilot_requeue(
+    item_id: int,
+    x_token: Optional[str] = Header(default=None, alias="X-Token"),
+) -> Any:
+    """Вернуть материал в очередь проверки."""
+    user, error = _require_editor(x_token)
+    if error:
+        return error
+    try:
+        return autopilot_feed.requeue(item_id)
+    except RuntimeError as exc:
+        return fail("UNAVAILABLE", str(exc), 503)
 
 
 @app.get("/api/autopilot/recent")

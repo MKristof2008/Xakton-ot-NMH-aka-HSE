@@ -656,6 +656,22 @@ def _level_for(
     return "fog", "непонятно", confidence, 0.5
 
 
+def _local_model_prob(text: str) -> tuple[Optional[float], str]:
+    """Вероятность фейка от нашей модели и её версия. (None, "") без модели."""
+    try:
+        from .signals.local_model import _registry
+
+        registry = _registry()
+        if registry is None:
+            return None, ""
+        prob = registry.predict(text)
+        if prob is None:
+            return None, ""
+        return float(prob), registry.version
+    except Exception:
+        return None, ""
+
+
 async def run_check(
     text: str,
     *,
@@ -1068,7 +1084,53 @@ async def run_check(
         tag_confident=tag_match.is_confident,
         rule_result=rule_result,
     )
+    # Стилевая оценка нашей ML-модели. Она не решает вердикт: стиль — это
+    # подсказка, а не доказательство. Но когда источников нет, именно она
+    # отделяет «обычная новость без подтверждения» от «вирусной выдумки»,
+    # и это единственное, что работает без ключа LLM.
+    model_prob, model_version = _local_model_prob(text)
+    if model_prob is not None:
+        if model_prob >= 0.65 and verdict == "непонятно":
+            level, verdict = "doubtful", "фейк"
+            score = max(20, min(49, int(round(100 * (1 - model_prob)))))
+            uncertainty = round(1 - model_prob, 3)
+            findings.append(ClaimFinding(
+                text=text[:300],
+                status="insufficient",
+                explanation=(
+                    f"Наша модель оценивает стиль как фейковый с вероятностью "
+                    f"{model_prob:.0%} ({model_version}). Источников, которые "
+                    "опровергают, не нашлось."
+                ),
+                limitations=[
+                    "Вердикт по стилю обученной модели, а не по опровержению источника."
+                ],
+            ))
+        elif model_prob <= 0.35 and verdict == "непонятно" and not sources:
+            findings.append(ClaimFinding(
+                text=text[:300],
+                status="insufficient",
+                explanation=(
+                    f"Наша модель не видит признаков фейка: вероятность "
+                    f"{model_prob:.0%} ({model_version}). Но источников нет, "
+                    "поэтому подтвердить факт нечем."
+                ),
+            ))
+
+    # «Туман» — это не «почти фейк». Балл 8 из 100 читается как уверенное
+    # «подделка», хотя вердикт — «непонятно». Ставим нейтральные 50:
+    # число должно совпадать со словами, иначе человек видит два ответа.
+    if verdict == "непонятно":
+        score = 50
+        uncertainty = max(uncertainty, 0.5)
+
     limitations = [lim for f in findings for lim in f.limitations]
+
+    if model_prob is not None and model_prob >= 0.65 and verdict == "фейк"             and any("по стилю" in lim for f in findings for lim in f.limitations):
+        limitations.append(
+            "Источников не нашлось: вердикт поставлен по стилю, "
+            "обученному на корпусе проекта."
+        )
     # Понятная причина «непонятно»: пользователь должен знать, почему
     # система не дала ответ, а не гадать, сломалась она или нет.
     if verdict == "непонятно":

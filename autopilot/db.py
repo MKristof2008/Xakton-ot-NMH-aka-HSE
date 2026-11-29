@@ -364,6 +364,46 @@ class Database:
             "WHERE status='uncertain' AND fetched_at < ?", (cutoff,))
         return int(cur or 0)
 
+    def set_human_label(self, item_id: int, label: str, note: str = "",
+                        user: str = "") -> None:
+        """Метка от человека: самый ценный сигнал для обучения.
+
+        Ручная метка не перетирается автопилотом: материал получает
+        `label_source='human'` и попадает в обучение с полным весом.
+        """
+        if label not in ("fake", "real", "uncertain"):
+            raise ValueError("label должен быть fake, real или uncertain")
+        reason = note.strip() or "метка поставлена человеком"
+        if user:
+            reason = f"{reason} ({user})"
+        self.execute(
+            """UPDATE items SET status=?, label=?, label_confidence=1.0,
+                   label_reason=?, label_source='human', verified_at=?
+               WHERE id=?""",
+            (label, label, reason[:2000], time.time(), item_id))
+
+    def queue_verification(self, item_id: int) -> None:
+        """Вернуть материал в очередь проверки, сбросив счётчик попыток."""
+        self.execute(
+            "UPDATE items SET status='scored', verify_attempts=0, "
+            "label_reason=NULL WHERE id=? AND label_source IS NULL",
+            (item_id,))
+
+    def pending_queue(self, limit: int = 50, offset: int = 0) -> list[sqlite3.Row]:
+        """Очередь на проверку: свежие материалы без метки."""
+        return self.query(
+            """SELECT id, source_id, source_name, role, url, title, text,
+                      fake_prob, status, fetched_at, verify_attempts
+               FROM items
+               WHERE label IS NULL AND status IN ('new', 'scored', 'uncertain')
+               ORDER BY fetched_at DESC LIMIT ? OFFSET ?""",
+            (int(limit), int(offset)))
+
+    def queue_size(self) -> int:
+        return int(self.scalar(
+            "SELECT COUNT(*) FROM items WHERE label IS NULL "
+            "AND status IN ('new','scored','uncertain')"))
+
     def set_status(self, item_id: int, status: str, reason: str = "") -> None:
         self.execute(
             "UPDATE items SET status=?, label_reason=COALESCE(NULLIF(?, ''), label_reason) "

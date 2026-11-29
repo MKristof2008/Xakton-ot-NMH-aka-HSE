@@ -28,6 +28,7 @@ from .video import VideoSignal
 from .uniqueness import UniquenessSignal
 from .pricing import PricingSignal
 from .market import MarketSignal
+from .local_model import LocalModelSignal
 
 SIGNALS: dict[str, list[type]] = {
     "image": [
@@ -42,6 +43,7 @@ SIGNALS: dict[str, list[type]] = {
     "text": [
         ClaimsSignal,
         KbFactsSignal,
+        LocalModelSignal,
         MarketSignal,
         SourcesSignal,
         QuotesSignal,
@@ -51,6 +53,7 @@ SIGNALS: dict[str, list[type]] = {
     "url": [
         ClaimsSignal,
         KbFactsSignal,
+        LocalModelSignal,
         MarketSignal,
         SourcesSignal,
         QuotesSignal,

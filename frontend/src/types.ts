@@ -397,3 +397,25 @@ export interface MaxReport {
   market_hits: MarketQuote[];
   generated_at: string;
 }
+
+/** Материал в очереди на проверку. */
+export interface QueueItem {
+  id: number;
+  source_id: string;
+  source_name: string;
+  role: string;
+  url: string;
+  title: string;
+  excerpt: string;
+  fake_prob: number | null;
+  ml_prob: number | null;
+  status: string;
+  fetched_at: number;
+  verify_attempts: number;
+}
+
+export interface QueueResponse {
+  items: QueueItem[];
+  total: number;
+  offset: number;
+}

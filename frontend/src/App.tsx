@@ -84,7 +84,9 @@ export default function App() {
       <main className="main" id="content">
         {tab === 'check' && <CheckScreen me={me} onMe={setMe} onNeedAuth={requestAuth} />}
         {tab === 'feed' && <FeedScreen />}
-        {tab === 'autopilot' && <AutopilotScreen />}
+        {tab === 'autopilot' && (
+          <AutopilotScreen canEdit={me?.plan === 'pro' || me?.plan === 'team'} />
+        )}
         {tab === 'history' && <HistoryScreen />}
         {tab === 'top' && <TopScreen />}
         {tab === 'plans' && <PlansScreen me={me} onMe={setMe} onNeedAuth={requestAuth} />}

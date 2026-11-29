@@ -324,3 +324,68 @@ def recent(limit: int = DEFAULT_LIMIT, label: str | None = None) -> dict[str, An
         return {"items": [], "total": 0}
     finally:
         conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Очередь на проверку и ручная разметка
+# ---------------------------------------------------------------------------
+
+def _open_db_rw():
+    """Соединение на запись: нужно только для ручных меток."""
+    import sqlite3
+
+    conn = sqlite3.connect(str(AUTOPILOT_DB), timeout=10.0)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def queue(limit: int = 30, offset: int = 0) -> dict[str, Any]:
+    """Очередь материалов без метки — что ещё не проверено."""
+    limit = max(1, min(MAX_LIMIT, int(limit)))
+    if not available():
+        return {"items": [], "total": 0, "offset": offset}
+
+    from autopilot.db import Database  # локальный импорт: нужен путь репозитория
+
+    db = Database(AUTOPILOT_DB)
+    rows = db.pending_queue(limit=limit, offset=offset)
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["excerpt"] = (item.pop("text") or "")[:300]
+        prob = item.get("fake_prob")
+        item["ml_prob"] = round(float(prob), 3) if prob is not None else None
+        items.append(item)
+    return {"items": items, "total": db.queue_size(), "offset": offset}
+
+
+def label(item_id: int, verdict: str, note: str = "", user: str = "") -> dict[str, Any]:
+    """Поставить метку вручную: fake, real или uncertain."""
+    if verdict not in ("fake", "real", "uncertain"):
+        raise ValueError("verdict должен быть fake, real или uncertain")
+    if not available():
+        raise RuntimeError("автопилот ещё не запускался")
+
+    from autopilot.db import Database
+
+    db = Database(AUTOPILOT_DB)
+    db.set_human_label(item_id, verdict, note=note, user=user)
+    row = db.get_item(item_id)
+    return {
+        "ok": True,
+        "item_id": item_id,
+        "label": verdict,
+        "label_source": "human",
+        "status": row["status"] if row else None,
+    }
+
+
+def requeue(item_id: int) -> dict[str, Any]:
+    """Вернуть материал в очередь проверки."""
+    if not available():
+        raise RuntimeError("автопилот ещё не запускался")
+    from autopilot.db import Database
+
+    db = Database(AUTOPILOT_DB)
+    db.queue_verification(item_id)
+    return {"ok": True, "item_id": item_id, "status": "scored"}

@@ -17,8 +17,9 @@ async def test_pipeline_text_returns_check_result():
     assert isinstance(result, CheckResult)
     assert result.id == "test_text_01"
     assert result.status.value == "done"
-    # 6 базовых сигналов + рыночный: он молчит, если цены в тексте нет
-    assert len(result.signals) == 7
+    # 6 базовых + рыночный + наша модель: рынок молчит без цены,
+    # модель даёт стилевую оценку
+    assert len(result.signals) == 8
     assert result.trust.score >= 0
     assert all(s.id for s in result.signals)
 
@@ -59,12 +60,13 @@ def test_default_signals_respects_input_type_enum():
     assert image == {"MetadataSignal", "AIArtifactsSignal", "ManipulationSignal",
                      "SourceSearchSignal", "ScreenshotSignal",
                      "UniquenessSignal", "PricingSignal"}
-    assert text == {"ClaimsSignal", "KbFactsSignal", "MarketSignal", "SourcesSignal",
-                    "QuotesSignal", "RhetoricSignal", "MachineTextSignal"}
+    assert text == {"ClaimsSignal", "KbFactsSignal", "LocalModelSignal",
+                    "MarketSignal", "SourcesSignal", "QuotesSignal",
+                    "RhetoricSignal", "MachineTextSignal"}
     # Строка вместо enum тоже должна работать — backend может передать её.
     assert {type(s).__name__ for s in default_signals("image")} == image
     assert {type(s).__name__ for s in default_signals("image/png")} == image
-    assert len(url) == 7
+    assert len(url) == 8
 
 
 @pytest.mark.asyncio

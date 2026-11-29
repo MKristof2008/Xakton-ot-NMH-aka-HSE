@@ -5,6 +5,7 @@ import type {
   AutopilotStats,
   LiveNewsResponse,
   MaxReport,
+  QueueResponse,
   ApiKeyUsage,
   CheckResponse,
   FeedResponse,
@@ -248,4 +249,29 @@ export async function confirmPayment(paymentId: string): Promise<void> {
 
 export async function getMaxReport(checkId: string, days = 14): Promise<MaxReport> {
   return request<MaxReport>(`/max/${encodeURIComponent(checkId)}?days=${days}`);
+}
+
+export async function getQueue(limit = 12, offset = 0): Promise<QueueResponse> {
+  return request<QueueResponse>(`/autopilot/queue?limit=${limit}&offset=${offset}`);
+}
+
+export async function labelItem(
+  itemId: number,
+  verdict: 'fake' | 'real' | 'uncertain',
+  note = '',
+): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>('/autopilot/label', {
+    method: 'POST',
+    body: JSON.stringify({ item_id: itemId, verdict, note }),
+  });
+}
+
+export async function verifyItem(itemId: number): Promise<{
+  ok: boolean;
+  label: string;
+  confidence: number;
+  source: string;
+  reason: string;
+}> {
+  return request(`/autopilot/verify/${itemId}`, { method: 'POST' });
 }
