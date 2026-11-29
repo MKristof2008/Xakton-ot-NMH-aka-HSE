@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAutopilotLatest } from '../api/client';
 import type { LiveNewsItem } from '../types';
 
@@ -47,21 +47,41 @@ function cleanTitle(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+/** Как часто обновлять ленту на главной: раз в час. */
+const REFRESH_MS = 60 * 60 * 1000;
+
 export function LiveNews() {
   const [items, setItems] = useState<LiveNewsItem[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const alive = useRef(true);
+
+  const load = useCallback(async (manual = false) => {
+    if (manual) setBusy(true);
+    try {
+      const res = await getAutopilotLatest(6);
+      if (alive.current) {
+        setItems(res.items);
+        setUpdatedAt(new Date());
+      }
+    } catch {
+      if (alive.current && items === null) setItems([]);
+    } finally {
+      if (alive.current && manual) setBusy(false);
+    }
+  }, [items]);
 
   useEffect(() => {
-    let alive = true;
-    getAutopilotLatest(6)
-      .then((res) => {
-        if (alive) setItems(res.items);
-      })
-      .catch(() => {
-        if (alive) setItems([]);
-      });
+    alive.current = true;
+    void load();
+    // Лента обновляется сама раз в час: автопилот собирает новости
+    // в фоне, страница не должна требовать перезагрузки.
+    const timer = window.setInterval(() => void load(), REFRESH_MS);
     return () => {
-      alive = false;
+      alive.current = false;
+      window.clearInterval(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!items || items.length === 0) return null;
@@ -69,12 +89,27 @@ export function LiveNews() {
   return (
     <section className="live" aria-labelledby="live-title">
       <div className="live__head">
-        <h2 className="live__title" id="live-title">
-          Сейчас в ленте
-        </h2>
-        <span className="live__note">
-          собрано автопилотом с живых источников
-        </span>
+        <div className="live__heading">
+          <h2 className="live__title" id="live-title">
+            Сейчас в ленте
+          </h2>
+          <span className="live__note">
+            собрано автопилотом с живых источников
+            {updatedAt && ` · обновлено ${updatedAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="live__refresh"
+          onClick={() => void load(true)}
+          disabled={busy}
+          aria-label="Обновить ленту"
+        >
+          <span className={`live__refresh-icon${busy ? ' is-spinning' : ''}`} aria-hidden="true">
+            ↻
+          </span>
+          {busy ? 'Обновляем' : 'Обновить'}
+        </button>
       </div>
 
       <ul className="live__list">

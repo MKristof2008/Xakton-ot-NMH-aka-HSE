@@ -47,11 +47,46 @@ TAGS: tuple[Tag, ...] = (
         keywords=(
             "цб", "центробанк", "банк россии", "ключев", "ставк", "наличн",
             "рубл", "валют", "ипотек", "кредит", "вклад", "банк", "доллар",
-            "евро", "биржа", "акци",
+            "евро",
         ),
         sources=("cbr.ru", "government.ru", "rbc.ru", "tass.ru"),
         rules=("official_only", "numbers_must_match"),
         risk=3,
+    ),
+    Tag(
+        key="crypto",
+        title="Криптовалюта и биржа",
+        keywords=(
+            "биткоин", "bitcoin", "btc", "эфириум", "ethereum", "eth",
+            "криптов", "крипт", "токен", "блокчейн", "биржа", "акци",
+            "котиров", "капитализац", "токеномик",
+        ),
+        sources=("cbr.ru", "moex.com", "coingecko.com", "rbc.ru"),
+        rules=("market_must_match", "numbers_must_match"),
+        risk=3,
+    ),
+    Tag(
+        key="sanctions",
+        title="Санкции и ограничения",
+        keywords=(
+            "санкц", "ограничени", "эмбарго", "запрет на поставк",
+            "черный список", "чёрный список", "sdи", "sdn", "ofac",
+            "экспортн", "контрсанкц",
+        ),
+        sources=("ec.europa.eu", "treasury.gov", "mid.ru", "tass.ru"),
+        rules=("official_only",),
+        risk=3,
+    ),
+    Tag(
+        key="quality_of_life",
+        title="Качество жизни",
+        keywords=(
+            "уровень жизни", "качество жизни", "индекс", "рейтинг",
+            "благосостоян", "бедност", "доходы населен", "продолжительность жизни",
+        ),
+        sources=("rosstat.gov.ru", "government.ru", "rbc.ru"),
+        rules=("statistics_only", "numbers_must_match"),
+        risk=2,
     ),
     Tag(
         key="law",
@@ -223,12 +258,17 @@ def classify(text: str, extra: Iterable[str] = ()) -> TagMatch:
     if not haystack:
         return TagMatch(UNKNOWN, 0.0)
 
+    # Узкие темы важнее широких: «санкции против банков» — это санкции,
+    # а не «деньги», хотя слово «банк» тоже есть. Широкие темы
+    # (финансы, политика) собирают много общих слов и перетягивают
+    # разбор на себя, поэтому узкая тема побеждает при равенстве.
+    NARROW = {"sanctions", "crypto", "quality_of_life", "emergency", "weather"}
     best = TagMatch(UNKNOWN, 0.0)
     for tag in TAGS:
         hits = [kw for kw in tag.keywords if _hit(kw, haystack)]
         if not hits:
             continue
-        score = float(len(hits))
+        score = float(len(hits)) + (1.5 if tag.key in NARROW else 0.0)
         if score > best.score:
             best = TagMatch(tag, score, hits)
     return best
