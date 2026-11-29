@@ -32,6 +32,18 @@ const STATUS_LABEL: Record<LiveNewsItem['status'], string> = {
   pending: 'В очереди',
 };
 
+const ML_LABEL: Record<NonNullable<LiveNewsItem['ml_verdict']>, string> = {
+  fake: 'фейк',
+  real: 'правда',
+  unclear: 'неясно',
+};
+
+const ML_TONE: Record<NonNullable<LiveNewsItem['ml_verdict']>, string> = {
+  fake: 'bad',
+  real: 'ok',
+  unclear: 'fog',
+};
+
 const STATUS_TONE: Record<LiveNewsItem['status'], string> = {
   fake: 'bad',
   real: 'ok',
@@ -117,8 +129,18 @@ export function LiveNews() {
           <li className="live__item" key={item.id}>
             <div className="live__row">
               <span className="live__source">{sourceName(item)}</span>
-              <span className={`tag tag--${STATUS_TONE[item.status]}`}>
-                {STATUS_LABEL[item.status]}
+              <span className="live__tags">
+                {item.ml_verdict && (
+                  <span
+                    className={`tag tag--${ML_TONE[item.ml_verdict]}`}
+                    title={`Стилевая оценка нашей модели: ${Math.round((item.ml_prob ?? 0) * 100)}%`}
+                  >
+                    Модель: {ML_LABEL[item.ml_verdict]}
+                  </span>
+                )}
+                <span className={`tag tag--${STATUS_TONE[item.status]}`}>
+                  {STATUS_LABEL[item.status]}
+                </span>
               </span>
             </div>
             <p className="live__text">{cleanTitle(item.title || item.excerpt)}</p>

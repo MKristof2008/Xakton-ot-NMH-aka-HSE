@@ -59,6 +59,48 @@ def available() -> bool:
         conn.close()
 
 
+_MODEL = None
+_MODEL_TRIED = False
+
+#: Доля кириллицы, при которой считаем текст русским.
+_CYR = __import__("re").compile(r"[а-яё]", __import__("re").IGNORECASE)
+
+
+def _is_russian(text: str) -> bool:
+    sample = (text or "")[:600]
+    letters = [ch for ch in sample if ch.isalpha()]
+    if not letters:
+        return False
+    return len(_CYR.findall(sample)) / len(letters) >= 0.45
+
+
+def _model_registry():
+    """Модель автопилота, загруженная один раз на процесс.
+
+    Нужна, чтобы показывать стилевую оценку свежих материалов, которые
+    ещё не проходили скоринг. Если модели нет — просто None.
+    """
+    global _MODEL, _MODEL_TRIED
+    if _MODEL_TRIED:
+        return _MODEL
+    _MODEL_TRIED = True
+    try:
+        import sys
+
+        repo = AUTOPILOT_DIR.parent
+        if str(repo) not in sys.path:
+            sys.path.insert(0, str(repo))
+        from autopilot.model import ModelRegistry
+        from autopilot.db import Database
+
+        registry = ModelRegistry(Database(AUTOPILOT_DB))
+        registry.load()
+        _MODEL = registry if registry.is_ready() else None
+    except Exception:
+        _MODEL = None
+    return _MODEL
+
+
 def _one(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> Any:
     row = conn.execute(sql, params).fetchone()
     return row[0] if row is not None else None
@@ -177,19 +219,29 @@ def latest(limit: int = 8) -> dict[str, Any]:
 
     Отдаём то, что автопилот уже собрал: настоящие заголовки с лент
     и каналов. Метки может ещё не быть — тогда статус `pending`.
+    Если модель ещё не оценила материал, считаем вероятность на месте:
+    это локальный TF-IDF, без ключа и без сети, миллисекунды на текст.
     """
     limit = max(1, min(MAX_LIMIT, int(limit)))
     if not available():
         return {"items": [], "total": 0}
 
+
+
     conn = _connect()
     assert conn is not None
     try:
+        # Витрина на главной — русские материалы: продукт для русскоязычной
+        # аудитории, а наша модель обучена на русском. Английские карточки
+        # Snopes в ленте выглядят чужими и модель по ним не работает.
         rows = conn.execute(
             """SELECT id, source_id, source_name, role, url, title, text,
-                      label, label_confidence, label_source, fetched_at
+                      label, label_confidence, label_source, fake_prob,
+                      model_version, fetched_at
                FROM items
                WHERE length(text) >= 80
+                 AND (lang = 'ru' OR lang IS NULL)
+                 AND source_id <> 'cbr'
                ORDER BY fetched_at DESC LIMIT ?""",
             (limit,),
         ).fetchall()
@@ -199,6 +251,28 @@ def latest(limit: int = 8) -> dict[str, Any]:
             item["excerpt"] = (item.pop("text") or "")[:260]
             item["title"] = item.get("title") or item["excerpt"][:120]
             item["status"] = item.get("label") or "pending"
+            # Стилевая оценка нашей модели: она уже посчитана при сборе
+            # и не требует ни ключа, ни запроса пользователя.
+            # Модель обучена на русских текстах. Английские материалы она
+            # уверенно называет фейком, потому что единственный английский
+            # корпус в обучении — карточки опровержений Snopes. Поэтому
+            # для не-русского текста оценку не показываем: честнее молчать,
+            # чем давать ложную уверенность.
+            prob = item.get("fake_prob")
+            sample = f"{item.get('title', '')}. {item.get('excerpt', '')}"
+            if prob is None and _is_russian(sample):
+                model = _model_registry()
+                if model is not None:
+                    prob = model.predict(sample)
+            elif prob is not None and not _is_russian(sample):
+                prob = None
+            item["ml_prob"] = round(float(prob), 3) if prob is not None else None
+            item["ml_verdict"] = (
+                None if prob is None
+                else "fake" if prob >= 0.65
+                else "real" if prob <= 0.35
+                else "unclear"
+            )
             items.append(item)
         return {"items": items, "total": len(items)}
     except sqlite3.Error:

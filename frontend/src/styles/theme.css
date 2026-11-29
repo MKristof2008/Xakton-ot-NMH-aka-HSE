@@ -1847,3 +1847,16 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .live__refresh-icon.is-spinning { animation: none; }
 }
+
+/* Два бейджа в карточке: оценка нашей модели и статус проверки. */
+.live__tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.live__tags .tag {
+  font-size: 11px;
+  padding: 3px 8px;
+}

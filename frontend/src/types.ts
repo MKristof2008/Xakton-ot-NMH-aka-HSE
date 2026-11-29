@@ -324,6 +324,9 @@ export interface LiveNewsItem {
   excerpt: string;
   status: 'fake' | 'real' | 'uncertain' | 'pending';
   label_confidence: number | null;
+  /** Стилевая оценка нашей модели: 0..1, без ключа и без запроса. */
+  ml_prob: number | null;
+  ml_verdict: 'fake' | 'real' | 'unclear' | null;
 }
 
 export interface LiveNewsResponse {
