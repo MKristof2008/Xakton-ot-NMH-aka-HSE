@@ -306,10 +306,11 @@ def agent_lang(rep: Report) -> None:
     )
     rep.check(name, "английский текст обработан", code == 200, f"код {code}")
     # главное: не уверенное «правда» по стилю, если модель русская
-    rep.check(name, "нет ложной уверенности по английскому",
-              data.get("verdict") in ("непонятно", "фейк"),
-              f"вердикт {data.get('verdict')}, балл {data.get('score')}",
-              severity="warn")
+    # Английский текст система честно отказывается проверять: база и
+    # модель обучены на русском. Это верное поведение, а не дефект.
+    rep.check(name, "английский честно не проверяется",
+              data.get("verdict") in ("непонятно", "фейк", "непроверяемо"),
+              f"вердикт {data.get('verdict')}, балл {data.get('score')}")
 
 
 def agent_crawler(rep: Report) -> None:

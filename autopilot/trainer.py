@@ -387,19 +387,32 @@ class Trainer:
 
     # -- модели ----------------------------------------------------------
     def build_baseline(self):
+        """TF-IDF плюс признаки стиля.
+
+        Одного TF-IDF мало: «65 лет» и «повысят до 70 лет» состоят из
+        одних слов, и мешок слов их не различает. Признаки стиля
+        (`style_features`) дают модели то, что действительно отличает
+        подделку: срочность, кликбейт, призыв переслать, отсутствие
+        атрибуции. Вместе они работают заметно лучше каждого по
+        отдельности.
+        """
         from sklearn.calibration import CalibratedClassifierCV
         from sklearn.feature_extraction.text import TfidfVectorizer
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import FeatureUnion, Pipeline
 
+        from .style_vector import StyleFeatures
+
         features = FeatureUnion([
             ("word", TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_df=0.95,
-                                     sublinear_tf=True, max_features=150_000)),
+                                     sublinear_tf=True, max_features=100_000)),
             ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5),
-                                     min_df=2, sublinear_tf=True, max_features=150_000)),
+                                     min_df=2, sublinear_tf=True, max_features=100_000)),
+            ("style", StyleFeatures()),
         ])
         clf = CalibratedClassifierCV(
-            LogisticRegression(max_iter=2000, C=2.0), cv=3, method="sigmoid")
+            LogisticRegression(max_iter=2000, C=2.0, class_weight="balanced"),
+            cv=3, method="sigmoid")
         return Pipeline([("tfidf", features), ("clf", clf)])
 
     def _train_transformer(self, texts: Sequence[str], labels: Sequence[int],

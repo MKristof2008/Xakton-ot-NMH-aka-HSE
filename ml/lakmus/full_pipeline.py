@@ -747,7 +747,7 @@ def _level_for(
         if model_prob is not None and russian:
             # Прогноз и расплывчатое утверждение нельзя объявить ложью:
             # событие ещё не наступило. Для них модель молчит.
-            if model_prob >= 0.55 and not is_future and not is_vague:
+            if model_prob >= _MODEL_FAKE_THRESHOLD and not is_future and not is_vague:
                 score = max(10, min(45, int(round(100 * (1 - model_prob)))))
                 return "likely_fake", "фейк", score, round(1 - model_prob, 3)
             # «Правда» от модели — самое рискованное утверждение. Стиль
@@ -763,6 +763,11 @@ def _level_for(
 
         return "fog", "непонятно", confidence, 0.7
     return "fog", "непонятно", confidence, 0.5
+
+
+#: Пороги модели: те же, что в сигнале local_model.
+_MODEL_FAKE_THRESHOLD = 0.65
+_MODEL_REAL_THRESHOLD = 0.30
 
 
 def _is_russian(text: str) -> bool:
@@ -1256,7 +1261,7 @@ async def run_check(
     # и это единственное, что работает без ключа LLM.
     model_prob, model_version = model_prob_early, model_version_early
     if model_prob is not None:
-        if model_prob >= 0.65 and verdict == "непонятно":
+        if model_prob >= _MODEL_FAKE_THRESHOLD and verdict == "непонятно":
             level, verdict = "doubtful", "фейк"
             score = max(20, min(49, int(round(100 * (1 - model_prob)))))
             uncertainty = round(1 - model_prob, 3)
@@ -1272,7 +1277,7 @@ async def run_check(
                     "Вердикт по стилю обученной модели, а не по опровержению источника."
                 ],
             ))
-        elif model_prob <= 0.35 and verdict == "непонятно" and not sources:
+        elif model_prob <= _MODEL_REAL_THRESHOLD and verdict == "непонятно" and not sources:
             findings.append(ClaimFinding(
                 text=text[:300],
                 status="insufficient",
@@ -1299,7 +1304,7 @@ async def run_check(
             "могло быть подтверждено или опровергнуто."
         )
 
-    if model_prob is not None and model_prob >= 0.65 and verdict == "фейк"             and any("по стилю" in lim for f in findings for lim in f.limitations):
+    if model_prob is not None and model_prob >= _MODEL_FAKE_THRESHOLD and verdict == "фейк"             and any("по стилю" in lim for f in findings for lim in f.limitations):
         limitations.append(
             "Источников не нашлось: вердикт поставлен по стилю, "
             "обученному на корпусе проекта."

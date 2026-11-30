@@ -51,6 +51,40 @@ WEIGHT_EVAL = 2.0
 WEIGHT_KB = 1.5
 WEIGHT_CORPUS = 0.5
 
+#: Множитель веса для метки «фейк». Оставлен 1.0 осознанно.
+#:
+#: Выравнивание классов пробовали (×12, затем ×3) и получили хуже:
+#: модель начинала считать фейком любую новость. Причина в природе
+#: TF-IDF — он смотрит на слова, а не на числа. «Пенсионный возраст
+#: 65 лет» (правда) и «повысят до 70 лет» (фейк) состоят из одних
+#: слов, и различить их мешком слов невозможно.
+#:
+#: Числовые подделки ловит детерминированный сигнал kb_facts: он
+#: сверяет число с базой. Модель отвечает только за стиль — срочность,
+#: кликбейт, призыв переслать. Это её честная зона.
+FAKE_CLASS_BOOST = 1.0
+
+
+def _with_class_balance(rows: list["TrainExample"]) -> list["TrainExample"]:
+    """Поднять вес фейков, чтобы классы были сопоставимы.
+
+    Логистическая регрессия с весами классов смотрит не на количество
+    примеров, а на их суммарный вес. Пересчитываем: суммарный вес фейков
+    делаем равным суммарному весу правды.
+    """
+    fake_w = sum(r.weight for r in rows if r.label == 1)
+    real_w = sum(r.weight for r in rows if r.label == 0)
+    if fake_w <= 0 or real_w <= 0:
+        return rows
+    boost = min(FAKE_CLASS_BOOST, real_w / fake_w)
+    if boost <= 1:
+        return rows
+    return [
+        TrainExample(r.text, r.label, r.origin, r.weight * boost, r.item_id)
+        if r.label == 1 else r
+        for r in rows
+    ]
+
 VERDICT_TO_LABEL = {
     "правда": 0, "true": 0, "real": 0, "верно": 0,
     "фейк": 1, "fake": 1, "ложь": 1, "false": 1,
@@ -175,23 +209,58 @@ def kb_examples(path: Path | None = None) -> list[TrainExample]:
 
 
 def corpus_examples(db, limit: int = 2000) -> list[TrainExample]:
-    """Собранный корпус: карточки фактчекеров -> fake, агентства -> real."""
+    """Собранный корпус: заголовки и вступления новостей агентств.
+
+    Что НЕ берём и почему:
+
+    - **Карточки фактчекеров как «фейк».** Заголовок карточки Snopes —
+      «Did Trump offer press secretary job to wrong Dana White?» — это
+      вопрос проверки, а не фейковый текст. Модель училась на них и
+      запоминала «английский = фейк», после чего любую английскую новость
+      называла подделкой. Плюс такие карточки почти все на английском.
+    - **Длинные тексты целиком.** Модель должна судить сообщение из чата,
+      а не статью на 3000 знаков: на длинном тексте TF-IDF размывается.
+
+    Остаётся то, что действительно похоже на проверяемое сообщение:
+    заголовок и первое предложение новости агентства. Это метка «real»,
+    и она честная: агентства публикуют проверяемые факты.
+    """
     rows = db.query(
         """SELECT id, role, source_id, title, text FROM items
-           WHERE length(text) >= 200 AND label IS NULL
+           WHERE length(text) >= 150 AND label IS NULL
+             AND role != 'factcheck'
+             AND source_id != 'snopes'
            ORDER BY id DESC LIMIT ?""", (int(limit),))
     out: list[TrainExample] = []
     for row in rows:
-        text = f"{row['title'] or ''}. {row['text']}".strip()
-        if row["role"] == "factcheck":
-            out.append(TrainExample(text, 1, "corpus", WEIGHT_CORPUS,
-                                    int(row["id"])))
+        title = (row["title"] or "").strip()
+        body = (row["text"] or "").strip()
+        # Заголовок + первое предложение: так же, как человек присылает
+        # сообщение в чат.
+        first = body.split(". ")[0].strip()
+        if title and first and first[:60].lower() not in title.lower():
+            text = f"{title}. {first}"
         else:
-            out.append(TrainExample(text, 0, "corpus", WEIGHT_CORPUS,
-                                    int(row["id"])))
+            text = title or first
+        if len(text) < 60 or _is_latin(text):
+            continue
+        out.append(TrainExample(text[:600], 0, "corpus", WEIGHT_CORPUS,
+                                int(row["id"])))
     if out:
-        log.info("собранный корпус: %d примеров", len(out))
+        log.info("собранный корпус: %d русских новостей", len(out))
     return out
+
+
+def _is_latin(text: str) -> bool:
+    """Не русский текст: модель обучена на русском, чужое её путает."""
+    import re
+
+    sample = (text or "")[:400]
+    letters = [ch for ch in sample if ch.isalpha()]
+    if not letters:
+        return False
+    cyr = len(re.findall(r"[а-яёА-ЯЁ]", sample))
+    return cyr / len(letters) < 0.45
 
 
 def collect(db=None) -> list[TrainExample]:
@@ -200,9 +269,13 @@ def collect(db=None) -> list[TrainExample]:
     out.extend(feedback_examples())
     out.extend(eval_examples())
     out.extend(kb_examples())
+    # Синтетические фейки из курируемых фактов НЕ подмешиваем: они
+    # отличаются от исходного факта одним числом, и TF-IDF выучивает
+    # «факт = фейк». Разницу в числах проверяет детерминированный
+    # сигнал kb_facts, а не мешок слов.
     if db is not None:
         out.extend(corpus_examples(db))
-    return out
+    return _with_class_balance(out)
 
 
 def describe(examples: Iterable[TrainExample]) -> dict[str, Any]:
