@@ -814,6 +814,31 @@ async def run_check(
     # Кэш: одинаковый текст должен давать одинаковый ответ. Поиск и модель
     # нестабильны между вызовами, а пользователь вправе получить тот же
     # результат, что и час назад.
+    # 0. Можно ли это вообще проверять. Вопрос, приветствие, мнение или
+    #    личное сообщение — не утверждение: проверять нечего. Раньше такие
+    #    тексты получали «Туман 50/100» и рассуждение про источники, и
+    #    человек считал продукт сломанным.
+    from .checkability import checkable
+
+    refusal = None if url else checkable(text)
+    if refusal is not None and refusal.reason == "too_short" and not text.strip():
+        refusal = None  # пустой текст обрабатывается ниже как раньше
+    if refusal is not None:
+        return CheckOutcome(
+            verdict="непроверяемо",
+            level="not_checkable",
+            score=0,
+            uncertainty=1.0,
+            mode="refused",
+            limitations=[refusal.message],
+            reasoning={
+                "verdict": "непроверяемо",
+                "reason": refusal.reason,
+                "hint": refusal.hint,
+            },
+            duration_ms=int((time.monotonic() - started) * 1000),
+        )
+
     cached = _cache_get(text, tier.key, url)
     if cached is not None:
         cached.duration_ms = int((time.monotonic() - started) * 1000)

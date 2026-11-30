@@ -43,6 +43,9 @@ export function VerdictCard({ result, onUpgraded }: Props) {
           <h2 className="verdict__word">{result.level_label}</h2>
           <span className="verdict__rule" aria-hidden="true" />
           <p className="verdict__sub">{verdictSubline(result.verdict)}</p>
+          {result.verdict === 'непроверяемо' && result.limits?.[0] && (
+            <p className="verdict__hint">{result.limits[0]}</p>
+          )}
         </div>
 
         {/* Индекс доверия — только в подписке. По словам главреда, на

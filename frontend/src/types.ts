@@ -1,10 +1,16 @@
 /** Типы ответов API «Ревизор». Отражают backend/main.py один в один. */
 
-export type Level = 'confirmed' | 'likely_real' | 'fog' | 'doubtful' | 'likely_fake';
+export type Level =
+  | 'confirmed'
+  | 'likely_real'
+  | 'fog'
+  | 'doubtful'
+  | 'likely_fake'
+  | 'not_checkable';
 
 export type Plan = 'free' | 'pro' | 'team';
 
-export type Verdict = 'правда' | 'фейк' | 'непонятно';
+export type Verdict = 'правда' | 'фейк' | 'непонятно' | 'непроверяемо';
 
 export interface Signal {
   id: string;

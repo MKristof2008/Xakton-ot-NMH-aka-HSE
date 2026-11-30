@@ -148,6 +148,8 @@ class FeedbackRequest(BaseModel):
 # ---------- сборка ответа ----------
 
 def level_label(level: str) -> str:
+    if level == "not_checkable":
+        return "Не проверяем"
     return {
         "confirmed": "Подтверждено",
         "likely_real": "Скорее правда",

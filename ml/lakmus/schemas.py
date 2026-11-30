@@ -39,6 +39,8 @@ class Level(str, Enum):
     fog = "fog"
     doubtful = "doubtful"
     likely_fake = "likely_fake"
+    #: Текст не является проверяемым утверждением: вопрос, болтовня, мнение.
+    not_checkable = "not_checkable"
 
 
 class CheckStatus(str, Enum):

@@ -2030,3 +2030,12 @@ body::before {
   .queue__actions .btn { flex: 1 1 40%; }
   .queue__link { margin-left: 0; }
 }
+
+/* Отказ «не проверяем»: подсказка, что прислать вместо этого. */
+.verdict__hint {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 60ch;
+}

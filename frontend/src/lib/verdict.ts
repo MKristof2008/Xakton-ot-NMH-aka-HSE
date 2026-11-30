@@ -6,6 +6,8 @@ export type Tone = 'ok' | 'bad' | 'fog';
 export function toneForLevel(level: Level | string): Tone {
   if (level === 'confirmed' || level === 'likely_real') return 'ok';
   if (level === 'likely_fake' || level === 'doubtful') return 'bad';
+  // «Не проверяем» — не вердикт о правде, а отказ: нейтральный серый.
+  if (level === 'not_checkable') return 'fog';
   return 'fog';
 }
 
@@ -34,6 +36,8 @@ export function signalLabel(verdict: Signal['verdict']): string {
 export function verdictSubline(verdict: Verdict): string {
   if (verdict === 'правда') return 'Нашлось подтверждение в проверенных источниках.';
   if (verdict === 'фейк') return 'Нашлось весомое основание считать сообщение подделкой.';
+  if (verdict === 'непроверяемо')
+    return 'Это не утверждение о фактах: вопрос, мнение или обычное сообщение. Проверять нечего.';
   return 'Однозначного ответа нет: данных не хватает. Честнее сказать «непонятно», чем угадывать.';
 }
 
