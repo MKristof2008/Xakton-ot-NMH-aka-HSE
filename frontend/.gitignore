@@ -4,4 +4,4 @@ dist
 .env
 .env.local
 .vite
-frontend/.taste-skill/
+.taste-skill/
