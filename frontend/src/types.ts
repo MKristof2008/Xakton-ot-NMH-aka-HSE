@@ -305,13 +305,33 @@ export interface AutopilotItem {
   url: string;
   title: string;
   excerpt: string;
-  label: 'fake' | 'real' | 'uncertain';
+  label: 'fake' | 'real' | 'uncertain' | 'not_checkable';
   label_confidence: number;
   label_reason: string;
   label_source: string;
   trust_score: number | null;
   trust_level: string | null;
   verified_at: number | null;
+  /** Цепочка проверки: шаги, самопроверка, что изменило бы вердикт. */
+  analysis?: AutopilotAnalysis | null;
+}
+
+/** Один шаг проверки: что сделали, что нашли, чем закончилось. */
+export interface AnalysisStep {
+  key: string;
+  title: string;
+  detail: string;
+  outcome: string;
+  tone: 'ok' | 'warn' | 'bad' | 'stop';
+}
+
+export interface AutopilotAnalysis {
+  label: string;
+  confidence: number;
+  reason: string;
+  steps: AnalysisStep[];
+  self_check: string;
+  counterfactual: string[];
 }
 
 export interface AutopilotRecentResponse {

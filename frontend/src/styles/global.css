@@ -3397,6 +3397,114 @@ dt {
   margin: 0;
 }
 
+/* Цепочка проверки: шаги, самопроверка, что изменило бы вердикт */
+.trail {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  background: var(--paper-2);
+}
+
+.trail__summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trail__summary::-webkit-details-marker {
+  display: none;
+}
+
+.trail__summary::before {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--faint);
+  width: 1ch;
+}
+
+.trail[open] .trail__summary::before {
+  content: '−';
+}
+
+.trail__count {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.trail__steps {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trail__step {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 10px;
+}
+
+.trail__step--warn {
+  border-left-color: var(--fog-line);
+}
+
+.trail__step--bad,
+.trail__step--stop {
+  border-left-color: var(--bad-line);
+}
+
+.trail__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.trail__detail {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+.trail__outcome {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.trail__check,
+.trail__counter {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+.trail__counter ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.trail__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 2px;
+}
+
 @media (max-width: 640px) {
   .ap-kv dd {
     text-align: left;

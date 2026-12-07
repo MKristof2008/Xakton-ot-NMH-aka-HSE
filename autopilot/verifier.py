@@ -26,6 +26,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Sequence
 
+from .algorithm import Analysis, Trace, counterfactual, self_check
 from .corpus import CorpusIndex
 from .db import Database
 from .logsetup import get_logger
@@ -61,6 +62,8 @@ class VerificationResult:
     trust_score: int | None = None
     uncertainty: float | None = None
     level: str | None = None
+    #: Пошаговый ход мысли: шаги, самопроверка, что изменило бы мнение.
+    analysis: dict[str, Any] | None = None
 
 
 def _norm(text: str) -> str:
@@ -285,15 +288,19 @@ class Verifier:
 
     # -- проверка утверждений пайплайном проекта --------------------------
     async def _claims_verdict(self, item,
-                              evidence: Sequence[Evidence]) -> tuple[str, float, str]:
+                              evidence: Sequence[Evidence]
+                              ) -> tuple[str, float, str, list[str]]:
         """extract_claims -> evaluate_claims -> validate_result по материалам.
 
         Валидатор проекта сверяет цитаты с текстами источников детерминированно:
         выдуманная цитата удаляется, статус понижается до insufficient.
+
+        Четвёртым идёт список статусов утверждений: по нему шаг 8 проверяет,
+        следует ли метка из улик.
         """
         client = self._client()
         if client is None or self.budget_left() < 3 or not evidence:
-            return "uncertain", 0.0, "проверка утверждений недоступна"
+            return "uncertain", 0.0, "проверка утверждений недоступна", []
 
         from doreposta.pipeline import (evaluate_claims, extract_claims,
                                         validate_result)
@@ -310,23 +317,27 @@ class Verifier:
             self.db.log_llm_call(int(item["id"]), "extract", True, 0)
             if not extraction.claims:
                 return ("uncertain", 0.0,
-                        extraction.uncheckable_reason or "нет проверяемых утверждений")
+                        extraction.uncheckable_reason or "нет проверяемых утверждений",
+                        [])
             evaluation = await evaluate_claims(extraction.claims, sources, {}, client)
             self.db.log_llm_call(int(item["id"]), "evaluate", True, 0)
             evaluation = validate_result(evaluation, sources, extraction.claims)
         except Exception as exc:
             self.db.log_llm_call(int(item["id"]), "claims", False, 0, str(exc))
-            return "uncertain", 0.0, f"проверка утверждений не удалась: {exc}"
+            return "uncertain", 0.0, f"проверка утверждений не удалась: {exc}", []
 
         statuses = [cr.status.value for cr in evaluation.claims]
         if not statuses:
-            return "uncertain", 0.0, "утверждения не оценены"
+            return "uncertain", 0.0, "утверждения не оценены", []
+
+        def verdict(label: str, confidence: float, reason: str):
+            return label, confidence, reason, statuses
 
         # конфликт — худший случай для доверия: источники говорят разное
         if "contradicted" in statuses and "supported" in statuses:
-            return ("uncertain", 0.0,
-                    "Источники противоречат друг другу: "
-                    + _claims_brief(evaluation))
+            return verdict("uncertain", 0.0,
+                           "Источники противоречат друг другу: "
+                           + _claims_brief(evaluation))
 
         supported = statuses.count("supported")
         contradicted = statuses.count("contradicted")
@@ -337,29 +348,30 @@ class Verifier:
         unresolved_share = unresolved / total
 
         if contradicted == total:
-            return ("fake", self.cfg.claims_full_contradict_conf,
-                    f"Все утверждения опровергнуты источниками ({_claims_brief(evaluation)})")
+            return verdict("fake", self.cfg.claims_full_contradict_conf,
+                           f"Все утверждения опровергнуты источниками ({_claims_brief(evaluation)})")
         if supported == total:
-            return ("real", self.cfg.claims_full_support_conf,
-                    f"Все утверждения подтверждены источниками ({_claims_brief(evaluation)})")
+            return verdict("real", self.cfg.claims_full_support_conf,
+                           f"Все утверждения подтверждены источниками ({_claims_brief(evaluation)})")
         if contradicted and supported == 0:
             if contradicted / total >= self.cfg.claims_partial_share:
-                return ("fake", self.cfg.claims_partial_conf,
-                        f"Опровергнуто {contradicted} из {total} утверждений "
-                        f"({_claims_brief(evaluation)})")
-            return ("uncertain", 0.0,
-                    f"Опровергнуто только {contradicted} из {total} — мало "
-                    f"({_claims_brief(evaluation)})")
+                return verdict("fake", self.cfg.claims_partial_conf,
+                               f"Опровергнуто {contradicted} из {total} утверждений "
+                               f"({_claims_brief(evaluation)})")
+            return verdict("uncertain", 0.0,
+                           f"Опровергнуто только {contradicted} из {total} — мало "
+                           f"({_claims_brief(evaluation)})")
         if supported and contradicted == 0:
             if unresolved_share > self.cfg.claims_max_unresolved_share:
-                return ("uncertain", 0.0,
-                        f"Подтверждено {supported} из {total}, но "
-                        f"{unresolved} утверждений остались без ответа "
-                        f"({_claims_brief(evaluation)})")
-            return ("real", self.cfg.claims_partial_conf,
-                    f"Подтверждено {supported} из {total} утверждений "
-                    f"({_claims_brief(evaluation)})")
-        return "uncertain", 0.0, f"Источники недостаточны ({_claims_brief(evaluation)})"
+                return verdict("uncertain", 0.0,
+                               f"Подтверждено {supported} из {total}, но "
+                               f"{unresolved} утверждений остались без ответа "
+                               f"({_claims_brief(evaluation)})")
+            return verdict("real", self.cfg.claims_partial_conf,
+                           f"Подтверждено {supported} из {total} утверждений "
+                           f"({_claims_brief(evaluation)})")
+        return verdict("uncertain", 0.0,
+                       f"Источники недостаточны ({_claims_brief(evaluation)})")
 
     # -- доверие ---------------------------------------------------------
     def _trust(self, item, fake_prob: float | None, evidence: Sequence[Evidence],
@@ -407,20 +419,59 @@ class Verifier:
     # -- решение ---------------------------------------------------------
     async def verify(self, item, fake_prob: float | None,
                      allow_llm: bool = True) -> VerificationResult:
+        trace = Trace()
         kb = self._kb_evidence(item)
         corpus = self._corpus_evidence(item)
         facts = _dedupe(self._facts_evidence(item) + kb)
         all_evidence = _dedupe(kb + corpus)
         debunk = self._debunk(item, all_evidence)
 
+        # Шаг 1: можно ли это проверять вообще. Отказ даём только на явный
+        # мусор: вопрос, болтовню, мнение, чужой язык. «Нет чисел» — не
+        # отказ: у новости может не быть цифр, но проверять её надо.
+        from lakmus.checkability import checkable
+        refusal = checkable(item["text"])
+        if refusal is not None and refusal.reason != "no_claim":
+            trace.add("checkable", "Можно ли проверять",
+                      refusal.message, refusal.reason, "stop")
+            return VerificationResult(
+                label="not_checkable", confidence=0.0, source="none",
+                reason=refusal.message,
+                analysis=Analysis(
+                    label="not_checkable", confidence=0.0, reason=refusal.message,
+                    steps=trace.steps, self_check="Проверка не начиналась.",
+                    counterfactual=[refusal.hint]).as_dict())
+        trace.add("checkable", "Можно ли проверять",
+                  "В тексте есть проверяемое утверждение.", "ok")
+
+        # Шаг 2: тема — от неё зависит, где искать.
+        try:
+            from lakmus.topics import for_key
+            from lakmus.tags import classify
+            topic_key = classify(item["text"]).tag.key
+            profile = for_key(topic_key)
+            trace.add("topic", "О чём это",
+                      f"Тема: {profile.title}. Проверяем: {profile.evidence_label}.",
+                      "ok")
+        except Exception:
+            trace.add("topic", "О чём это", "Тема не определена.", "ok", "warn")
+
+        # Шаг 3: источники.
+        trace.add("sources", "Что нашлось",
+                  f"Источников: {len(all_evidence)}, из них опровержений: "
+                  f"{1 if debunk else 0}.", "ok" if all_evidence else "warn",
+                  "ok" if all_evidence else "warn")
+
         claims_label = "uncertain"
+        claim_statuses: list[str] = []
         if debunk is not None:
             result = VerificationResult(
                 label="fake", confidence=0.9, source="debunk",
                 reason=f"Совпадает с опровержением фактчекеров: «{debunk.title[:120]}»",
                 evidence=_evidence_payload(all_evidence, debunk.source_id))
         elif allow_llm and facts:
-            label, confidence, reason = await self._claims_verdict(item, facts)
+            label, confidence, reason, claim_statuses = await self._claims_verdict(
+                item, facts)
             claims_label = label
             if label == "real":
                 domains = {host_of(ev.url) for ev in facts
@@ -445,9 +496,49 @@ class Verifier:
                         else "Источники не дают достаточного основания для метки"),
                 evidence=_evidence_payload(all_evidence))
 
+        # Шаг 5: что сказали источники по утверждениям.
+        # Арбитр не отдаёт статусы, но его цитаты уже сверены кодом
+        # (дословность, привязка к сути, порог уверенности).
+        if not claim_statuses and result.source == "llm" and \
+                result.label in ("fake", "real"):
+            claim_statuses = ["supported" if result.label == "real" else "contradicted"]
+        trace.add("claims", "Что говорят источники",
+                  result.reason[:200], result.source,
+                  "ok" if result.label in ("fake", "real") else "warn")
+
+        # Шаг 6: самопроверка — следует ли метка из улик.
+        domains = {host_of(ev.url) for ev in facts if ev.kind != "debunk" and ev.url}
+        label, confidence, check_text = self_check(
+            label=result.label,
+            confidence=result.confidence,
+            debunk_found=debunk is not None,
+            claims=[_Claim(s) for s in claim_statuses],
+            trusted_domains=len(domains),
+            model_prob=fake_prob,
+            has_sources=bool(all_evidence),
+        )
+        trace.add("self_check", "Самопроверка", check_text,
+                  label, "ok" if label == result.label else "bad")
+        if label != result.label:
+            result.reason = f"{result.reason}. {check_text}"
+            result.label, result.confidence = label, confidence
+
+        # Шаг 7: что изменило бы мнение.
+        what_would_change = counterfactual(
+            label=result.label, debunk_found=debunk is not None,
+            claims=[_Claim(s) for s in claim_statuses],
+            trusted_domains=len(domains),
+            has_sources=bool(all_evidence), model_prob=fake_prob)
+        trace.add("counterfactual", "Что изменило бы мнение",
+                  "; ".join(what_would_change[:2]) or "—", "ok")
+
         score, uncertainty, level = self._trust(
             item, fake_prob, all_evidence, debunk, claims_label)
         result.trust_score, result.uncertainty, result.level = score, uncertainty, level
+        result.analysis = Analysis(
+            label=result.label, confidence=result.confidence, reason=result.reason,
+            steps=trace.steps, self_check=check_text,
+            counterfactual=what_would_change).as_dict()
         return result
 
     async def _arbitrate(self, item, evidence: Sequence[Evidence],
@@ -527,9 +618,19 @@ class Verifier:
                     result.confidence < self.cfg.min_label_confidence:
                 result.label = "uncertain"
 
+            if result.label == "not_checkable":
+                # Проверять нечего: повторять бессмысленно, сразу в архив.
+                self.db.mark_archived(
+                    item["id"], result.reason,
+                    {"sources": result.evidence, "decided_by": result.source},
+                    fake_prob, result.llm_calls, analysis=result.analysis)
+                counters["archived"] = counters.get("archived", 0) + 1
+                continue
+
             # метки нет — вернуть материал в очередь; после исчерпания
             # попыток он уходит в архив, чтобы не крутиться вечно
             if result.label == "uncertain":
+                self.db.save_analysis(item["id"], result.analysis)
                 outcome = self.db.requeue(item["id"],
                                           max_attempts=self.cfg.max_verify_attempts,
                                           ttl_hours=self.cfg.uncertain_ttl_hours)
@@ -539,7 +640,7 @@ class Verifier:
                     self.db.mark_archived(
                         item["id"], reason,
                         {"sources": result.evidence, "decided_by": result.source},
-                        fake_prob, result.llm_calls)
+                        fake_prob, result.llm_calls, analysis=result.analysis)
                     counters["archived"] = counters.get("archived", 0) + 1
                 else:
                     counters["skipped"] += 1
@@ -551,7 +652,7 @@ class Verifier:
                 trust_score=result.trust_score, uncertainty=result.uncertainty,
                 level=result.level,
                 evidence={"sources": result.evidence, "decided_by": result.source},
-                llm_calls=result.llm_calls)
+                llm_calls=result.llm_calls, analysis=result.analysis)
             counters[result.label] = counters.get(result.label, 0) + 1
             log.info("#%s -> %s (%.2f, %s): %s", item["id"], result.label,
                      result.confidence, result.source, result.reason[:120])
@@ -591,6 +692,15 @@ def _valid_quotes(raw_quotes: Any,
         if ev is not None and quote_is_verbatim(quote, ev.text):
             out.append((sid, quote))
     return out
+
+
+class _Claim:
+    """Статус утверждения для шага самопроверки (нужен только .status)."""
+
+    __slots__ = ("status",)
+
+    def __init__(self, status: str) -> None:
+        self.status = status
 
 
 def _evidence_payload(evidence: Iterable[Evidence],

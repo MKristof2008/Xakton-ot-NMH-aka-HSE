@@ -877,6 +877,7 @@ async def autopilot_verify_item(
         uncertainty=result.uncertainty, level=result.level,
         evidence={"sources": result.evidence, "decided_by": result.source},
         llm_calls=result.llm_calls,
+        analysis=result.analysis,
     )
     return {
         "ok": True,
@@ -885,6 +886,7 @@ async def autopilot_verify_item(
         "confidence": result.confidence,
         "source": result.source,
         "reason": result.reason,
+        "analysis": result.analysis,
     }
 
 
@@ -999,6 +1001,7 @@ async def autopilot_verify_item(
         level=result.level,
         evidence={"sources": result.evidence, "decided_by": result.source},
         llm_calls=result.llm_calls,
+        analysis=result.analysis,
     )
     return {
         "ok": True,
@@ -1007,6 +1010,7 @@ async def autopilot_verify_item(
         "confidence": result.confidence,
         "source": result.source,
         "reason": result.reason,
+        "analysis": result.analysis,
     }
 
 

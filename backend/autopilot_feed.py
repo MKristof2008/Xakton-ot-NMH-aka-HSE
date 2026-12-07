@@ -101,6 +101,15 @@ def _model_registry():
     return _MODEL
 
 
+def _json_or_none(raw: Any) -> Any:
+    """Разбор JSON-колонки. Битая запись не должна ломать ленту."""
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+
 def _one(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> Any:
     row = conn.execute(sql, params).fetchone()
     return row[0] if row is not None else None
@@ -303,10 +312,15 @@ def recent(limit: int = DEFAULT_LIMIT, label: str | None = None) -> dict[str, An
             where += " AND label = ?"
             params.append(label)
         total = int(_one(conn, f"SELECT COUNT(*) FROM items {where}", tuple(params)) or 0)
+        # Колонка analysis появилась позже: на старой базе её нет, лента
+        # должна работать и без неё.
+        has_analysis = any(
+            row["name"] == "analysis" for row in conn.execute("PRAGMA table_info(items)"))
+        extra = ", analysis" if has_analysis else ""
         rows = conn.execute(
             f"""SELECT id, source_id, source_name, url, title, text, label,
                        label_confidence, label_reason, label_source, trust_score,
-                       trust_level, verified_at
+                       trust_level, verified_at{extra}
                 FROM items {where}
                 ORDER BY COALESCE(verified_at, fetched_at) DESC LIMIT ?""",
             (*params, limit),
@@ -316,6 +330,7 @@ def recent(limit: int = DEFAULT_LIMIT, label: str | None = None) -> dict[str, An
             item = dict(row)
             item["excerpt"] = (item.pop("text") or "")[:320]
             item["title"] = item.get("title") or ""
+            item["analysis"] = _json_or_none(item.pop("analysis", None))
             if not item.get("label"):
                 item["label"] = "uncertain"
             items.append(item)

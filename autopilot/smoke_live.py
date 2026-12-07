@@ -134,7 +134,7 @@ async def main() -> int:
               "сохранить ключевую ставку на уровне 21,00 процента годовых."),
         kind="news", reliability=0.95)]
     if live:
-        label, confidence, reason = await verifier._claims_verdict(contradiction, evidence)
+        label, confidence, reason, _ = await verifier._claims_verdict(contradiction, evidence)
         total += 1
         passed += _check("ложное утверждение распознано как опровергнутое",
                          label == "fake" and confidence >= cfg.verifier.min_label_confidence,
@@ -150,7 +150,7 @@ async def main() -> int:
                  "text": ("Банк России по итогам заседания 24 октября 2026 года "
                           "сохранил ключевую ставку на уровне 21 процента годовых."),
                  "url": "https://t.me/s/test2", "source_id": "tg_test", "role": "news"}
-        label2, confidence2, reason2 = await verifier._claims_verdict(truth, support)
+        label2, confidence2, reason2, _ = await verifier._claims_verdict(truth, support)
         total += 1
         passed += _check("верное утверждение подтверждено",
                          label2 == "real" and confidence2 >= cfg.verifier.min_label_confidence,

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { getAutopilotRecent, getAutopilotStats } from '../api/client';
-import type { AutopilotItem, AutopilotRecentResponse, AutopilotStats } from '../types';
+import type { AutopilotRecentResponse, AutopilotStats } from '../types';
 import { plural } from '../lib/plural';
 import { VerificationQueue } from './VerificationQueue';
+import { AnalysisTrail } from './AnalysisTrail';
 
 /**
  * Автопилот: фоновый контур, который сам собирает сообщения из сети,
@@ -21,16 +22,18 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'uncertain', label: 'Неясно' },
 ];
 
-const LABEL_TONE: Record<AutopilotItem['label'], string> = {
+const LABEL_TONE: Record<string, string> = {
   fake: 'bad',
   real: 'ok',
   uncertain: 'fog',
+  not_checkable: 'fog',
 };
 
-const LABEL_TEXT: Record<AutopilotItem['label'], string> = {
+const LABEL_TEXT: Record<string, string> = {
   fake: 'Фейк',
   real: 'Правда',
   uncertain: 'Неясно',
+  not_checkable: 'Не проверяем',
 };
 
 function pct(value: number | null | undefined): string {
@@ -267,6 +270,7 @@ export function AutopilotScreen({ canEdit = false }: { canEdit?: boolean }) {
                     {item.label_reason && (
                       <p className="ap-reason">{item.label_reason}</p>
                     )}
+                    {item.analysis && <AnalysisTrail analysis={item.analysis} />}
                     <div className="feed-item__foot">
                       <span>{formatMoment(item.verified_at)}</span>
                       {item.url && (

@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS items (
     verified_at      REAL,
     training_used    INTEGER NOT NULL DEFAULT 0,
     llm_calls        INTEGER NOT NULL DEFAULT 0,
-    verify_attempts  INTEGER NOT NULL DEFAULT 0
+    verify_attempts  INTEGER NOT NULL DEFAULT 0,
+    analysis         TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_items_status ON items(status, id);
 CREATE INDEX IF NOT EXISTS idx_items_simhash ON items(simhash);
@@ -162,6 +163,7 @@ class Database:
         for column, ddl in {
             "role": "TEXT NOT NULL DEFAULT 'news'",
             "verify_attempts": "INTEGER NOT NULL DEFAULT 0",
+            "analysis": "TEXT",
         }.items():
             if column not in existing:
                 conn.execute(f"ALTER TABLE items ADD COLUMN {column} {ddl}")
@@ -299,16 +301,25 @@ class Database:
                           reason: str, source: str, fake_prob: float | None,
                           trust_score: int | None, uncertainty: float | None,
                           level: str | None, evidence: dict | None,
-                          llm_calls: int) -> None:
+                          llm_calls: int, analysis: dict | None = None) -> None:
         self.execute(
             """UPDATE items SET status=?, label=?, label_confidence=?, label_reason=?,
                    label_source=?, fake_prob=COALESCE(?, fake_prob), trust_score=?,
                    uncertainty=?, trust_level=?, evidence=?, verified_at=?,
-                   llm_calls=llm_calls+?
+                   llm_calls=llm_calls+?, analysis=COALESCE(?, analysis)
                WHERE id=?""",
             (label, label, confidence, reason[:4000], source, fake_prob, trust_score,
              uncertainty, level, json.dumps(evidence or {}, ensure_ascii=False),
-             time.time(), llm_calls, item_id))
+             time.time(), llm_calls,
+             json.dumps(analysis, ensure_ascii=False) if analysis else None,
+             item_id))
+
+    def save_analysis(self, item_id: int, analysis: dict | None) -> None:
+        """Сохраняет цепочку проверки, даже если метки нет."""
+        if not analysis:
+            return
+        self.execute("UPDATE items SET analysis=? WHERE id=?",
+                     (json.dumps(analysis, ensure_ascii=False), item_id))
 
     def requeue(self, item_id: int, max_attempts: int = 3,
                 ttl_hours: float = 48.0) -> str:
@@ -341,15 +352,18 @@ class Database:
             return "requeued"
 
     def mark_archived(self, item_id: int, reason: str, evidence: dict | None,
-                      fake_prob: float | None, llm_calls: int) -> None:
+                      fake_prob: float | None, llm_calls: int,
+                      analysis: dict | None = None) -> None:
         """Переводит материал в архив без метки: он не идёт в обучение."""
         self.execute(
             """UPDATE items SET status='archived_uncertain', label_reason=?,
                    evidence=?, fake_prob=COALESCE(?, fake_prob), verified_at=?,
-                   llm_calls=llm_calls+?
+                   llm_calls=llm_calls+?, analysis=COALESCE(?, analysis)
                WHERE id=?""",
             (reason[:4000], json.dumps(evidence or {}, ensure_ascii=False),
-             fake_prob, time.time(), llm_calls, item_id))
+             fake_prob, time.time(), llm_calls,
+             json.dumps(analysis, ensure_ascii=False) if analysis else None,
+             item_id))
 
     def archive_stale_uncertain(self, ttl_hours: float) -> int:
         """Архивирует `uncertain`, которые висят дольше TTL.
