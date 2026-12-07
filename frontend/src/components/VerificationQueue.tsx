@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getQueue, labelItem, verifyItem } from '../api/client';
-import type { QueueItem } from '../types';
+import type { AutopilotAnalysis, QueueItem } from '../types';
+import { AnalysisTrail } from './AnalysisTrail';
 
 /**
  * Очередь проверки: материалы, которым автопилот ещё не поставил метку.
@@ -20,12 +21,32 @@ interface Props {
 
 type Busy = { id: number; action: 'verify' | 'label' } | null;
 
+const RESULT_TONE: Record<string, string> = {
+  fake: 'bad',
+  real: 'ok',
+  uncertain: 'fog',
+  not_checkable: 'fog',
+};
+
+const RESULT_TEXT: Record<string, string> = {
+  fake: 'Фейк',
+  real: 'Правда',
+  uncertain: 'Неясно',
+  not_checkable: 'Не проверяем',
+};
+
 export function VerificationQueue({ canEdit }: Props) {
   const [items, setItems] = useState<QueueItem[] | null>(null);
   const [total, setTotal] = useState(0);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<Record<number, string>>({});
+  const [result, setResult] = useState<{
+    title: string;
+    label: string;
+    reason: string;
+    analysis: AutopilotAnalysis | null;
+  } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -64,15 +85,19 @@ export function VerificationQueue({ canEdit }: Props) {
   async function runVerify(item: QueueItem) {
     setBusy({ id: item.id, action: 'verify' });
     setError(null);
+    setResult(null);
     try {
       const res = await verifyItem(item.id);
       setItems((prev) => (prev ?? []).filter((i) => i.id !== item.id));
       setTotal((n) => Math.max(0, n - 1));
-      if (res.label === 'uncertain') {
-        setError(
-          `«${item.title.slice(0, 60)}» — не удалось подтвердить: ${res.reason.slice(0, 120)}`,
-        );
-      }
+      // Разбор показываем прямо в очереди: человек должен видеть,
+      // как система пришла к ответу, а не только слово «неясно».
+      setResult({
+        title: item.title || item.excerpt,
+        label: res.label,
+        reason: res.reason,
+        analysis: res.analysis ?? null,
+      });
     } catch {
       setError('Проверка не запустилась. Попробуйте ещё раз.');
     } finally {
@@ -115,6 +140,19 @@ export function VerificationQueue({ canEdit }: Props) {
         </p>
       )}
 
+      {result && (
+        <div className="queue__result">
+          <p className="queue__result-head">
+            <span className={`tag tag--${RESULT_TONE[result.label] ?? 'fog'}`}>
+              {RESULT_TEXT[result.label] ?? result.label}
+            </span>
+            <span className="queue__result-title">{result.title}</span>
+          </p>
+          <p className="queue__result-reason">{result.reason}</p>
+          {result.analysis && <AnalysisTrail analysis={result.analysis} />}
+        </div>
+      )}
+
       <ul className="queue__list">
         {items.map((item) => {
           const isBusy = busy?.id === item.id;
@@ -138,6 +176,8 @@ export function VerificationQueue({ canEdit }: Props) {
               </div>
 
               <p className="queue__text">{item.title || item.excerpt}</p>
+
+              {item.analysis && <AnalysisTrail analysis={item.analysis} />}
 
               <input
                 className="queue__note"

@@ -368,6 +368,7 @@ def queue(limit: int = 30, offset: int = 0) -> dict[str, Any]:
     for row in rows:
         item = dict(row)
         item["excerpt"] = (item.pop("text") or "")[:300]
+        item["analysis"] = _json_or_none(item.pop("analysis", None))
         prob = item.get("fake_prob")
         item["ml_prob"] = round(float(prob), 3) if prob is not None else None
         items.append(item)

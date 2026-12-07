@@ -407,7 +407,7 @@ class Database:
         """Очередь на проверку: свежие материалы без метки."""
         return self.query(
             """SELECT id, source_id, source_name, role, url, title, text,
-                      fake_prob, status, fetched_at, verify_attempts
+                      fake_prob, status, fetched_at, verify_attempts, analysis
                FROM items
                WHERE label IS NULL AND status IN ('new', 'scored', 'uncertain')
                ORDER BY fetched_at DESC LIMIT ? OFFSET ?""",

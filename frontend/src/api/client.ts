@@ -1,6 +1,7 @@
 import { apiBaseUrl } from '../config';
 import type {
   ApiKey,
+  AutopilotAnalysis,
   AutopilotRecentResponse,
   AutopilotStats,
   LiveNewsResponse,
@@ -272,6 +273,7 @@ export async function verifyItem(itemId: number): Promise<{
   confidence: number;
   source: string;
   reason: string;
+  analysis?: AutopilotAnalysis | null;
 }> {
   return request(`/autopilot/verify/${itemId}`, { method: 'POST' });
 }

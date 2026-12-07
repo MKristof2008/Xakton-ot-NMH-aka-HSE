@@ -438,6 +438,8 @@ export interface QueueItem {
   status: string;
   fetched_at: number;
   verify_attempts: number;
+  /** Цепочка последней проверки, если материал уже прогоняли. */
+  analysis?: AutopilotAnalysis | null;
 }
 
 export interface QueueResponse {

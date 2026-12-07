@@ -1639,56 +1639,6 @@ body::before {
 .max__kind--trusted { background: var(--ok-soft); color: var(--ok); }
 .max__kind--satire { background: var(--bad-soft); color: var(--bad); }
 
-/* график активности */
-.max__chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 120px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.max__bar-wrap {
-  flex: 1 1 0;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  min-width: 0;
-}
-
-.max__bar {
-  width: 100%;
-  min-height: 2px;
-  border-radius: 3px 3px 0 0;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  position: relative;
-  overflow: hidden;
-  transition: background var(--dur-1);
-}
-
-.max__bar-wrap:hover .max__bar { background: var(--accent-line); }
-
-.max__bar-fake {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--bad-soft);
-  border-top: 1px solid var(--bad-line);
-}
-
-.max__chart-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* биржа */
 .max__quotes {
   display: grid;
@@ -1791,7 +1741,6 @@ body::before {
 }
 
 @media (max-width: 640px) {
-  .max__chart { height: 90px; }
   .max__source-main { flex-wrap: wrap; }
 }
 
@@ -1913,6 +1862,37 @@ body::before {
   color: var(--bad);
   background: var(--bad-soft);
   border-radius: var(--radius-sm);
+}
+
+.queue__result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+}
+
+.queue__result-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.queue__result-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.queue__result-reason {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
 .queue__list {
