@@ -5,6 +5,7 @@ import type { Tab } from '../lib/tabs';
 import { BrandMark } from './icons';
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'home', label: 'Главная' },
   { id: 'check', label: 'Проверить' },
   { id: 'feed', label: 'Лента' },
   { id: 'autopilot', label: 'Автопилот' },
@@ -43,7 +44,7 @@ export function Header({ tab, me, onNavigate, onLogout, onNeedAuth }: Props) {
   return (
     <header className="header">
       <div className="header__inner wrap">
-        <button className="brand" type="button" onClick={() => onNavigate('check')}>
+        <button className="brand" type="button" onClick={() => onNavigate('home')}>
           <span className="brand__mark" aria-hidden="true">
             <BrandMark />
           </span>

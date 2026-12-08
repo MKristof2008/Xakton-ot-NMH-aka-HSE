@@ -1,12 +1,12 @@
-export type Tab = 'check' | 'top' | 'plans' | 'history' | 'feed' | 'autopilot' | 'access';
+export type Tab = 'home' | 'check' | 'top' | 'plans' | 'history' | 'feed' | 'autopilot' | 'access';
 
-const TABS: Tab[] = ['check', 'top', 'plans', 'history', 'feed', 'autopilot', 'access'];
+const TABS: Tab[] = ['home', 'check', 'top', 'plans', 'history', 'feed', 'autopilot', 'access'];
 
 export function readTab(): Tab {
   const hash = window.location.hash.replace('#', '');
-  return TABS.includes(hash as Tab) ? (hash as Tab) : 'check';
+  return TABS.includes(hash as Tab) ? (hash as Tab) : 'home';
 }
 
 export function hashFor(tab: Tab): string {
-  return tab === 'check' ? '' : `#${tab}`;
+  return tab === 'home' ? '' : `#${tab}`;
 }

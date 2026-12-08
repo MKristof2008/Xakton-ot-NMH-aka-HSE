@@ -7,6 +7,7 @@ import { Header } from './components/Header';
 import { AuthDialog } from './components/AuthDialog';
 import { Footer } from './components/Footer';
 import { CheckScreen } from './components/CheckScreen';
+import { LandingScreen } from './components/LandingScreen';
 import { FeedScreen } from './components/FeedScreen';
 import { AutopilotScreen } from './components/AutopilotScreen';
 import { HistoryScreen } from './components/HistoryScreen';
@@ -81,7 +82,10 @@ export default function App() {
         onNeedAuth={requestAuth}
       />
 
-      <main className="main" id="content">
+      <main className={`main${tab === 'home' ? ' main--landing' : ''}`} id="content">
+        {tab === 'home' && (
+          <LandingScreen onGo={(next: 'check' | 'plans' | 'feed') => go(next)} />
+        )}
         {tab === 'check' && <CheckScreen me={me} onMe={setMe} onNeedAuth={requestAuth} />}
         {tab === 'feed' && <FeedScreen />}
         {tab === 'autopilot' && (

@@ -5,6 +5,8 @@ import './styles/global.css';
 // Тема «Инженерная редакция»: инженерный синий, миллиметровка, крупная типографика.
 // Идёт после базовых стилей и перекрывает токены и формы.
 import './styles/theme.css';
+// Витрина: своя система оформления, классы lp-.
+import './styles/landing.css';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Не найден корневой элемент #root');
